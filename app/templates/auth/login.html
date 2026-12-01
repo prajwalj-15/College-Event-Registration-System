@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Student Login — CampusPulse{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Student Login</h1>
+      <p>Sign in to browse events and manage your registrations.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="form-group">
+        <label class="form-label" for="email">College Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          placeholder="student@college.edu"
+          required
+          autocomplete="email"
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+      New to CampusPulse? <a href="{{ url_for('auth.register') }}">Create a student account</a><br>
+      Event organizer? <a href="{{ url_for('auth.admin_login') }}">Go to Admin Login</a>
+    </div>
+
+    <div class="demo-box">
+      <strong>Demo Student Account:</strong><br>
+      Email: <code>aarav.sharma@college.edu</code><br>
+      Password: <code>Student@123</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="55%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg1)"/>
+  <circle cx="670" cy="95" r="120" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="130" cy="340" r="150" fill="#ffffff" fill-opacity="0.06"/>
+  <g stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" fill="none">
+    <path d="M80 120 H260 L310 170 H480"/>
+    <path d="M120 280 H320 L380 220 H660"/>
+    <circle cx="260" cy="120" r="6" fill="#38bdf8"/>
+    <circle cx="480" cy="170" r="6" fill="#38bdf8"/>
+    <circle cx="380" cy="220" r="6" fill="#a5b4fc"/>
+    <circle cx="660" cy="220" r="6" fill="#38bdf8"/>
+  </g>
+  <rect x="64" y="72" width="142" height="32" rx="16" fill="#ffffff" fill-opacity="0.18"/>
+  <text x="135" y="93" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="1">TECHNOLOGY</text>
+  <text x="64" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="800" fill="#ffffff">AI &amp; Tech Symposium</text>
+  <text x="64" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#e0e7ff">Keynotes • Cloud Architecture • Live Demos</text>
+</svg>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — CampusPulse{% endblock %}
+{% block content %}
+<div class="container" style="padding: 4rem 1.25rem; text-align: center;">
+  <h1 style="font-size: 3rem; margin: 0;">404</h1>
+  <p style="color: var(--text-secondary); margin: 0.75rem 0 1.5rem;">The page you are looking for does not exist or has been moved.</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Return to Events</a>
+</div>
+{% endblock %}

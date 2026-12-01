@@ -1,0 +1,99 @@
+/**
+ * CampusPulse Shared Frontend Logic
+ * Handles responsive navbar, alert dismissal, category/search event filtering,
+ * and client-side form validation.
+ */
+
+document.addEventListener("DOMContentLoaded", () => {
+  initNavbarToggle();
+  initAlertDismiss();
+  initEventFiltering();
+  initClientValidation();
+});
+
+function initNavbarToggle() {
+  const toggleBtn = document.getElementById("navToggle");
+  const navLinks = document.getElementById("navLinks");
+  if (!toggleBtn || !navLinks) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const isOpen = navLinks.classList.toggle("open");
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+  });
+}
+
+function initAlertDismiss() {
+  document.querySelectorAll(".alert-close").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const alert = btn.closest(".alert");
+      if (alert) {
+        alert.remove();
+      }
+    });
+  });
+}
+
+function initEventFiltering() {
+  const grid = document.getElementById("eventsGrid");
+  if (!grid) return;
+
+  const cards = Array.from(grid.querySelectorAll(".event-card"));
+  const pills = Array.from(document.querySelectorAll(".pill-btn[data-category]"));
+  const searchInput = document.getElementById("eventSearch");
+  const emptyFilterState = document.getElementById("emptyFilterState");
+
+  let activeCategory = "all";
+
+  function applyFilters() {
+    const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const category = (card.dataset.category || "").toLowerCase();
+      const searchText = (card.dataset.search || "").toLowerCase();
+
+      const matchesCategory =
+        activeCategory === "all" || category === activeCategory.toLowerCase();
+      const matchesQuery = !query || searchText.includes(query);
+
+      if (matchesCategory && matchesQuery) {
+        card.style.display = "flex";
+        visibleCount += 1;
+      } else {
+        card.style.display = "none";
+      }
+    });
+
+    if (emptyFilterState) {
+      emptyFilterState.style.display = visibleCount === 0 ? "block" : "none";
+    }
+  }
+
+  pills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      pills.forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      activeCategory = pill.dataset.category || "all";
+      applyFilters();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilters);
+  }
+}
+
+function initClientValidation() {
+  const registerForm = document.getElementById("studentRegisterForm");
+  if (!registerForm) return;
+
+  registerForm.addEventListener("submit", (e) => {
+    const password = registerForm.querySelector('input[name="password"]');
+    const confirmPassword = registerForm.querySelector('input[name="confirm_password"]');
+    if (password && confirmPassword && password.value !== confirmPassword.value) {
+      e.preventDefault();
+      alert("Passwords do not match. Please verify and try again.");
+      confirmPassword.focus();
+    }
+  });
+}

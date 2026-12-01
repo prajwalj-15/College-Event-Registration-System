@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="60%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg5)"/>
+  <g fill="#ffffff" fill-opacity="0.1">
+    <rect x="540" y="240" width="40" height="110" rx="6"/>
+    <rect x="600" y="190" width="40" height="160" rx="6"/>
+    <rect x="660" y="130" width="40" height="220" rx="6"/>
+  </g>
+  <rect x="64" y="72" width="120" height="32" rx="16" fill="#ffffff" fill-opacity="0.18"/>
+  <text x="124" y="93" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="1">CAREER</text>
+  <text x="64" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="800" fill="#ffffff">Campus Career Summit</text>
+  <text x="64" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#cbd5e1">Resume Clinics • Mock Interviews • Hiring</text>
+</svg>

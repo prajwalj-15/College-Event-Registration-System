@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <linearGradient id="bg0" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#4338ca"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg0)"/>
+  <circle cx="660" cy="110" r="130" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="150" cy="340" r="120" fill="#ffffff" fill-opacity="0.06"/>
+  <rect x="64" y="72" width="150" height="32" rx="16" fill="#ffffff" fill-opacity="0.18"/>
+  <text x="139" y="93" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="1">CAMPUS EVENT</text>
+  <text x="64" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="800" fill="#ffffff">CampusPulse Event</text>
+  <text x="64" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#dbeafe">Connect • Learn • Collaborate on Campus</text>
+</svg>

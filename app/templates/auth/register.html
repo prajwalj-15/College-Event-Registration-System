@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Student Registration — CampusPulse{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width: 540px;">
+    <div class="auth-header">
+      <h1>Student Registration</h1>
+      <p>Create your CampusPulse student profile to register for college events.</p>
+    </div>
+
+    <form id="studentRegisterForm" method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            class="form-control"
+            placeholder="e.g., Priya Nair"
+            required
+            minlength="2"
+            maxlength="100"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="student_roll">Student Roll / USN</label>
+          <input
+            type="text"
+            id="student_roll"
+            name="student_roll"
+            class="form-control"
+            placeholder="e.g., CS2024015"
+            required
+            maxlength="30"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="department">Department</label>
+          <select id="department" name="department" class="form-control" required>
+            <option value="">Select department</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Information Science">Information Science</option>
+            <option value="Electronics & Comm">Electronics &amp; Comm</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Management Studies">Management Studies</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="email">College Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            placeholder="priya.nair@college.edu"
+            required
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Minimum 6 characters"
+            required
+            minlength="6"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            class="form-control"
+            placeholder="Repeat password"
+            required
+            minlength="6"
+          >
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Create Student Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

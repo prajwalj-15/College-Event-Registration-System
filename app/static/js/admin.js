@@ -1,0 +1,100 @@
+/**
+ * CampusPulse Admin Dashboard Interactions
+ * Handles Create/Edit Event modal, capacity quick-adjust, and student roster filtering.
+ */
+
+document.addEventListener("DOMContentLoaded", () => {
+  initEventModal();
+  initRosterFilter();
+});
+
+function initEventModal() {
+  const modal = document.getElementById("eventModal");
+  const form = document.getElementById("eventForm");
+  const modalTitle = document.getElementById("eventModalTitle");
+  const submitBtn = document.getElementById("eventModalSubmit");
+  const openCreateBtn = document.getElementById("openCreateEventBtn");
+  const closeBtns = document.querySelectorAll("[data-close-event-modal]");
+
+  if (!modal || !form) return;
+
+  const fields = {
+    title: form.querySelector('[name="title"]'),
+    category: form.querySelector('[name="category"]'),
+    event_date: form.querySelector('[name="event_date"]'),
+    venue: form.querySelector('[name="venue"]'),
+    capacity: form.querySelector('[name="capacity"]'),
+    image_url: form.querySelector('[name="image_url"]'),
+    description: form.querySelector('[name="description"]'),
+  };
+
+  if (openCreateBtn) {
+    openCreateBtn.addEventListener("click", () => {
+      form.reset();
+      form.setAttribute("action", openCreateBtn.dataset.createUrl);
+      if (modalTitle) modalTitle.textContent = "Create New College Event";
+      if (submitBtn) submitBtn.textContent = "Create Event";
+      modal.classList.add("open");
+    });
+  }
+
+  document.querySelectorAll(".js-edit-event").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      form.setAttribute("action", btn.dataset.updateUrl);
+      if (modalTitle) modalTitle.textContent = "Edit Event Details";
+      if (submitBtn) submitBtn.textContent = "Save Changes";
+
+      if (fields.title) fields.title.value = btn.dataset.title || "";
+      if (fields.category) fields.category.value = btn.dataset.category || "Technology";
+      if (fields.event_date) fields.event_date.value = btn.dataset.eventDate || "";
+      if (fields.venue) fields.venue.value = btn.dataset.venue || "";
+      if (fields.capacity) fields.capacity.value = btn.dataset.capacity || "50";
+      if (fields.image_url) fields.image_url.value = btn.dataset.imageUrl || "";
+      if (fields.description) fields.description.value = btn.dataset.description || "";
+
+      modal.classList.add("open");
+    });
+  });
+
+  closeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => modal.classList.remove("open"));
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+}
+
+function initRosterFilter() {
+  const eventFilter = document.getElementById("rosterEventFilter");
+  const searchFilter = document.getElementById("rosterSearchInput");
+  const rows = Array.from(document.querySelectorAll("#rosterTableBody tr[data-event-id]"));
+  const emptyRow = document.getElementById("rosterEmptyFilter");
+
+  if (!rows.length) return;
+
+  function filterRows() {
+    const selectedEvent = eventFilter ? eventFilter.value : "all";
+    const query = (searchFilter ? searchFilter.value : "").trim().toLowerCase();
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const matchesEvent = selectedEvent === "all" || row.dataset.eventId === selectedEvent;
+      const matchesSearch = !query || (row.dataset.search || "").toLowerCase().includes(query);
+
+      if (matchesEvent && matchesSearch) {
+        row.style.display = "";
+        visible += 1;
+      } else {
+        row.style.display = "none";
+      }
+    });
+
+    if (emptyRow) {
+      emptyRow.style.display = visible === 0 ? "" : "none";
+    }
+  }
+
+  if (eventFilter) eventFilter.addEventListener("change", filterRows);
+  if (searchFilter) searchFilter.addEventListener("input", filterRows);
+}
