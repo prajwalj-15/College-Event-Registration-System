@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: campuspulse-event-system
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AUTO_SEED_DEMO_DATA
+        value: "true"
+      - key: DATABASE_URL
+        sync: false

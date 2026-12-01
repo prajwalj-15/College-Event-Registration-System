@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: campuspulse_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: college_events
+      MYSQL_USER: college_user
+      MYSQL_PASSWORD: college_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "college_user", "-pcollege_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campuspulse_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: docker-compose-change-me
+      MYSQL_HOST: db
+      MYSQL_PORT: "3306"
+      MYSQL_USER: college_user
+      MYSQL_PASSWORD: college_pass
+      MYSQL_DATABASE: college_events
+      AUTO_SEED_DEMO_DATA: "true"
+      PORT: "5000"
+    ports:
+      - "5000:5000"
+
+volumes:
+  mysql_data:
