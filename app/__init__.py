@@ -1,0 +1,50 @@
+from flask import Flask, g, render_template, session
+from app.config import Config
+from app.models import User, db
+from app.routes.admin import admin_bp
+from app.routes.auth import auth_bp
+from app.routes.main import main_bp
+from app.routes.student import student_bp
+from app.seed import seed_demo_data
+
+
+def create_app(config_class=Config) -> Flask:
+    app = Flask(__name__, template_folder="templates", static_folder="static")
+    app.config.from_object(config_class)
+
+    db.init_app(app)
+
+    @app.before_request
+    def load_current_user():
+        user_id = session.get("user_id")
+        if user_id:
+            g.current_user = db.session.get(User, user_id)
+            if not g.current_user:
+                session.clear()
+        else:
+            g.current_user = None
+
+    @app.context_processor
+    def inject_user():
+        return {"current_user": getattr(g, "current_user", None)}
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(student_bp)
+    app.register_blueprint(admin_bp)
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def server_error(_error):
+        db.session.rollback()
+        return render_template("errors/500.html"), 500
+
+    with app.app_context():
+        db.create_all()
+        if app.config.get("AUTO_SEED_DEMO_DATA"):
+            seed_demo_data()
+
+    return app
