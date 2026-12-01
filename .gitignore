@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Environment & Local DB
+.env
+*.db
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
