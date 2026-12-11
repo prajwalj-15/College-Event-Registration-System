@@ -9,7 +9,18 @@
       <p>Create your CampusPulse student profile to register for college events.</p>
     </div>
 
+    {% if pending_event %}
+      <div class="alert alert-info" style="margin-bottom: 1.15rem;">
+        <span>
+          Create your account to register for <strong>{{ pending_event.title }}</strong>.
+        </span>
+      </div>
+    {% endif %}
+
     <form id="studentRegisterForm" method="POST" action="{{ url_for('auth.register') }}">
+      {% if pending_event %}
+        <input type="hidden" name="event_id" value="{{ pending_event.id }}">
+      {% endif %}
       <div class="form-grid">
         <div class="form-group full">
           <label class="form-label" for="full_name">Full Name</label>
@@ -95,7 +106,8 @@
     </form>
 
     <div class="auth-footer">
-      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in here</a>
+      Already have an account?
+      <a href="{{ url_for('auth.login', event_id=pending_event.id) if pending_event else url_for('auth.login') }}">Sign in here</a>
     </div>
   </div>
 </div>

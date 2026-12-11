@@ -54,3 +54,34 @@ def test_student_cannot_register_when_event_full(client, app):
     resp = client.post(f"/student/events/{event_id}/register", follow_redirects=True)
     assert resp.status_code == 200
     assert "reached maximum capacity" in resp.get_data(as_text=True)
+
+
+def test_login_to_register_auto_enrolls_selected_event(client, app):
+    with app.app_context():
+        target = Event.query.filter_by(title="Aurora Cultural & Music Fest").first()
+        assert target is not None
+        event_id = target.id
+
+    # Homepage renders Login to Register links with event_id for guests
+    home_html = client.get("/").get_data(as_text=True)
+    assert f"/login?event_id={event_id}" in home_html
+
+    # Login page shows selected event banner
+    login_page = client.get(f"/login?event_id={event_id}").get_data(as_text=True)
+    assert "Aurora Cultural" in login_page
+
+    # Logging in with event_id automatically registers the student for that event
+    resp = client.post(
+        "/login",
+        data={
+            "email": "aarav.sharma@college.edu",
+            "password": "Student@123",
+            "event_id": str(event_id),
+        },
+        follow_redirects=True,
+    )
+    html = resp.get_data(as_text=True)
+    assert resp.status_code == 200
+    assert "Welcome back, Aarav Sharma!" in html
+    assert "Successfully registered for" in html
+    assert "Aurora Cultural" in html

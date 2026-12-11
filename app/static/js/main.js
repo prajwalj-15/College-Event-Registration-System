@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAlertDismiss();
   initEventFiltering();
   initClientValidation();
+  initQuickLoginModal();
 });
 
 function initNavbarToggle() {
@@ -95,5 +96,48 @@ function initClientValidation() {
       alert("Passwords do not match. Please verify and try again.");
       confirmPassword.focus();
     }
+  });
+}
+
+function initQuickLoginModal() {
+  const modal = document.getElementById("quickLoginModal");
+  if (!modal) return;
+
+  const eventIdInput = document.getElementById("quickLoginEventId");
+  const titleEl = document.getElementById("quickLoginEventTitle");
+  const metaEl = document.getElementById("quickLoginEventMeta");
+  const registerLink = document.getElementById("quickLoginRegisterLink");
+  const emailInput = document.getElementById("quickEmail");
+  const passwordInput = document.getElementById("quickPassword");
+  const demoBtn = document.getElementById("fillDemoStudentBtn");
+  const closeBtns = document.querySelectorAll("[data-close-quick-login]");
+
+  document.querySelectorAll(".js-login-register").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (eventIdInput) eventIdInput.value = btn.dataset.eventId || "";
+      if (titleEl) titleEl.textContent = btn.dataset.eventTitle || "Selected Event";
+      if (metaEl) metaEl.textContent = btn.dataset.eventMeta || "";
+      if (registerLink && btn.dataset.registerUrl) {
+        registerLink.setAttribute("href", btn.dataset.registerUrl);
+      }
+      modal.classList.add("open");
+      if (emailInput) emailInput.focus();
+    });
+  });
+
+  if (demoBtn && emailInput && passwordInput) {
+    demoBtn.addEventListener("click", () => {
+      emailInput.value = "aarav.sharma@college.edu";
+      passwordInput.value = "Student@123";
+    });
+  }
+
+  closeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => modal.classList.remove("open"));
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
   });
 }

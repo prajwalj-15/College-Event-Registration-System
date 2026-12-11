@@ -133,8 +133,17 @@
                 {% endif %}
               {% elif current_user and current_user.role == 'admin' %}
                 <a class="btn btn-secondary btn-block" href="{{ url_for('admin.dashboard') }}">Manage in Admin Portal</a>
+              {% elif is_full %}
+                <button type="button" class="btn btn-secondary btn-block" disabled>Event Full</button>
               {% else %}
-                <a class="btn btn-primary btn-block" href="{{ url_for('auth.login') }}">Login to Register</a>
+                <a
+                  class="btn btn-primary btn-block js-login-register"
+                  href="{{ url_for('auth.login', event_id=event.id) }}"
+                  data-event-id="{{ event.id }}"
+                  data-event-title="{{ event.title }}"
+                  data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
+                  data-register-url="{{ url_for('auth.register', event_id=event.id) }}"
+                >Login to Register</a>
               {% endif %}
             </div>
           </div>
@@ -152,4 +161,63 @@
     </div>
   {% endif %}
 </section>
+
+{% if not current_user %}
+<!-- Quick Login & Auto-Register Modal -->
+<div id="quickLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quickLoginTitle">
+  <div class="modal-dialog" style="max-width: 460px;">
+    <div class="modal-header">
+      <h3 id="quickLoginTitle" class="modal-title">Login to Register</h3>
+      <button type="button" class="modal-close" data-close-quick-login aria-label="Close">&times;</button>
+    </div>
+
+    <div class="alert alert-info" style="margin-bottom: 1rem;">
+      <div>
+        <strong id="quickLoginEventTitle" style="display: block;"></strong>
+        <small id="quickLoginEventMeta"></small>
+      </div>
+    </div>
+
+    <form id="quickLoginForm" method="POST" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="event_id" id="quickLoginEventId" value="">
+      <div class="form-group">
+        <label class="form-label" for="quickEmail">College Email</label>
+        <input
+          type="email"
+          id="quickEmail"
+          name="email"
+          class="form-control"
+          placeholder="student@college.edu"
+          required
+          autocomplete="email"
+        >
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="quickPassword">Password</label>
+        <input
+          type="password"
+          id="quickPassword"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In &amp; Register Seat</button>
+    </form>
+
+    <div style="margin-top: 0.75rem;">
+      <button type="button" id="fillDemoStudentBtn" class="btn btn-secondary btn-block btn-sm">
+        Fill Demo Student (aarav.sharma@college.edu)
+      </button>
+    </div>
+
+    <div class="auth-footer" style="margin-top: 1rem;">
+      New student? <a id="quickLoginRegisterLink" href="{{ url_for('auth.register') }}">Create an account &amp; register</a>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% endblock %}

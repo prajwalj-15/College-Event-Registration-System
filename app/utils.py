@@ -3,6 +3,8 @@ from datetime import datetime
 from functools import wraps
 from typing import Dict, List, Optional, Tuple
 from flask import flash, g, redirect, session, url_for
+from sqlalchemy.exc import IntegrityError
+from app.models import Event, Registration, db
 
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 ALLOWED_CATEGORIES = {"Technology", "Hackathon", "Workshop", "Cultural", "Career", "Sports"}
@@ -97,6 +99,37 @@ def validate_event_form(form: Dict[str, str]) -> Tuple[List[str], Optional[Dict]
         "image_url": image_url or None,
         "description": description,
     }
+
+
+def register_student_for_event(student_id: int, event_id: int) -> Tuple[str, str]:
+    """Attempt to register a student for an event.
+
+    Returns a (flash_category, message) tuple while enforcing duplicate
+    prevention and event capacity limits.
+    """
+    event = db.session.get(Event, event_id)
+    if not event:
+        return "danger", "Selected event was not found."
+
+    existing = Registration.query.filter_by(
+        student_id=student_id,
+        event_id=event.id,
+    ).first()
+    if existing:
+        return "warning", f"You are already registered for '{event.title}'."
+
+    if event.seats_left <= 0:
+        return "danger", f"Sorry, '{event.title}' has reached maximum capacity."
+
+    registration = Registration(student_id=student_id, event_id=event.id)
+    try:
+        db.session.add(registration)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return "warning", f"Duplicate registration prevented for '{event.title}'."
+
+    return "success", f"Successfully registered for '{event.title}'!"
 
 
 def login_required(view_func):
