@@ -3,7 +3,7 @@ from datetime import datetime
 from flask import url_for
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import check_password_hash, generate_password_hash
-from app.event_questions import get_questions_for_event
+from app.event_questions import get_eligibility_summary, get_questions_for_event
 
 db = SQLAlchemy()
 
@@ -88,6 +88,10 @@ class Event(db.Model):
     @property
     def registration_questions(self):
         return get_questions_for_event(self)
+
+    @property
+    def eligibility_criteria(self):
+        return get_eligibility_summary(self)
 
 
 class Registration(db.Model):

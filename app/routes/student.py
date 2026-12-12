@@ -1,5 +1,10 @@
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
-from app.event_questions import get_questions_for_event, validate_event_answers
+from app.event_questions import (
+    check_event_eligibility,
+    get_eligibility_summary,
+    get_questions_for_event,
+    validate_event_answers,
+)
 from app.models import Event, Registration, db
 from app.utils import register_student_for_event, student_required
 
@@ -56,6 +61,8 @@ def register_event_page(event_id: int):
         "student/register_event.html",
         event=event,
         questions=questions,
+        eligibility_criteria=get_eligibility_summary(event),
+        ineligible_reasons=[],
         submitted_values={},
     )
 
@@ -89,9 +96,29 @@ def register_event(event_id: int):
                 "student/register_event.html",
                 event=event,
                 questions=get_questions_for_event(event),
+                eligibility_criteria=get_eligibility_summary(event),
+                ineligible_reasons=[],
                 submitted_values=request.form,
             ),
             400,
+        )
+
+    is_eligible, ineligible_reasons = check_event_eligibility(event, request.form)
+    if not is_eligible:
+        flash(
+            f"Not eligible for '{event.title}'. Please review the eligibility requirements below.",
+            "danger",
+        )
+        return (
+            render_template(
+                "student/register_event.html",
+                event=event,
+                questions=get_questions_for_event(event),
+                eligibility_criteria=get_eligibility_summary(event),
+                ineligible_reasons=ineligible_reasons,
+                submitted_values=request.form,
+            ),
+            422,
         )
 
     category, message = register_student_for_event(
@@ -99,6 +126,8 @@ def register_event(event_id: int):
         event_id,
         responses=responses,
     )
+    if category == "success":
+        message = f"Eligibility verified! {message}"
     flash(message, category)
     return redirect(url_for("student.dashboard"))
 

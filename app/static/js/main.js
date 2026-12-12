@@ -149,6 +149,8 @@ function initEventQuestionsModal() {
   const fieldsWrap = document.getElementById("regModalFields");
   const titleEl = document.getElementById("regModalEventTitle");
   const metaEl = document.getElementById("regModalEventMeta");
+  const eligibilityWrap = document.getElementById("regModalEligibilityWrap");
+  const eligibilityList = document.getElementById("regModalEligibilityList");
   const closeBtns = document.querySelectorAll("[data-close-reg-modal]");
 
   if (!modal || !form || !fieldsWrap) return;
@@ -157,8 +159,10 @@ function initEventQuestionsModal() {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       let questions = [];
+      let eligibility = [];
       try {
         questions = JSON.parse(btn.dataset.questions || "[]");
+        eligibility = JSON.parse(btn.dataset.eligibility || "[]");
       } catch (_err) {
         window.location.href = btn.getAttribute("href");
         return;
@@ -167,6 +171,20 @@ function initEventQuestionsModal() {
       form.setAttribute("action", btn.dataset.action || "");
       if (titleEl) titleEl.textContent = btn.dataset.eventTitle || "Event Registration";
       if (metaEl) metaEl.textContent = btn.dataset.eventMeta || "";
+
+      if (eligibilityWrap && eligibilityList) {
+        eligibilityList.innerHTML = "";
+        if (eligibility.length) {
+          eligibility.forEach((rule) => {
+            const li = document.createElement("li");
+            li.textContent = rule;
+            eligibilityList.appendChild(li);
+          });
+          eligibilityWrap.style.display = "block";
+        } else {
+          eligibilityWrap.style.display = "none";
+        }
+      }
 
       fieldsWrap.innerHTML = "";
       questions.forEach((q, idx) => {

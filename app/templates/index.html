@@ -134,6 +134,7 @@
                     data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
                     data-action="{{ url_for('student.register_event', event_id=event.id) }}"
                     data-questions='{{ event.registration_questions | tojson | forceescape }}'
+                    data-eligibility='{{ event.eligibility_criteria | tojson | forceescape }}'
                   >Register Now</a>
                 {% endif %}
               {% elif current_user and current_user.role == 'admin' %}

@@ -34,6 +34,28 @@
       </div>
     </div>
 
+    {% if eligibility_criteria %}
+      <div class="alert alert-info" style="display: block; margin-bottom: 1.25rem;">
+        <strong>Eligibility Requirements:</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem;">
+          {% for rule in eligibility_criteria %}
+            <li>{{ rule }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if ineligible_reasons %}
+      <div class="alert alert-danger" style="display: block; margin-bottom: 1.25rem;">
+        <strong>Eligibility Check Failed — Registration Not Completed:</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem;">
+          {% for reason in ineligible_reasons %}
+            <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
     <form method="POST" action="{{ url_for('student.register_event', event_id=event.id) }}">
       {% for q in questions %}
         {% set field_name = 'q_' ~ q.key %}
@@ -73,7 +95,7 @@
 
       <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.35rem;">
         <a class="btn btn-secondary" href="{{ url_for('student.dashboard') }}">Cancel</a>
-        <button type="submit" class="btn btn-primary btn-lg">Submit Answers &amp; Confirm Seat</button>
+        <button type="submit" class="btn btn-primary btn-lg">Check Eligibility &amp; Register</button>
       </div>
     </form>
   </div>
