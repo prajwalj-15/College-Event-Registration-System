@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timedelta
 from app.models import Event, Registration, User, db
 
@@ -104,10 +105,43 @@ def seed_demo_data() -> None:
 
     db.session.add_all(
         [
-            Registration(student_id=student1.id, event_id=sample_events[0].id),
-            Registration(student_id=student1.id, event_id=sample_events[1].id),
-            Registration(student_id=student2.id, event_id=sample_events[0].id),
-            Registration(student_id=student2.id, event_id=sample_events[3].id),
+            Registration(
+                student_id=student1.id,
+                event_id=sample_events[0].id,
+                responses_json=json.dumps([
+                    {"question": "Which symposium track interests you most?", "answer": "Cloud & Kubernetes"},
+                    {"question": "Current experience level with Cloud / AI", "answer": "Intermediate"},
+                    {"question": "Will you bring a laptop for the live demo?", "answer": "Yes"},
+                ]),
+            ),
+            Registration(
+                student_id=student1.id,
+                event_id=sample_events[1].id,
+                responses_json=json.dumps([
+                    {"question": "Team Name (or enter 'Solo / Looking for Team')", "answer": "CloudBuilders"},
+                    {"question": "Your primary role in the hackathon", "answer": "Backend / DevOps"},
+                    {"question": "Preferred tech stack / tools", "answer": "Python Flask, MySQL, Docker"},
+                    {"question": "Meal & overnight accommodation preference", "answer": "Vegetarian (Overnight Stay)"},
+                ]),
+            ),
+            Registration(
+                student_id=student2.id,
+                event_id=sample_events[0].id,
+                responses_json=json.dumps([
+                    {"question": "Which symposium track interests you most?", "answer": "Generative AI & LLMs"},
+                    {"question": "Current experience level with Cloud / AI", "answer": "Beginner"},
+                    {"question": "Will you bring a laptop for the live demo?", "answer": "Yes"},
+                ]),
+            ),
+            Registration(
+                student_id=student2.id,
+                event_id=sample_events[3].id,
+                responses_json=json.dumps([
+                    {"question": "Prior Robotics / IoT experience", "answer": "Basic Arduino / ESP32"},
+                    {"question": "Preferred hands-on workshop kit", "answer": "ESP32 IoT Sensor Node"},
+                    {"question": "Will you bring your own laptop with IDE?", "answer": "Yes, bringing my laptop"},
+                ]),
+            ),
         ]
     )
     db.session.commit()

@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import datetime
 from functools import wraps
@@ -101,8 +102,10 @@ def validate_event_form(form: Dict[str, str]) -> Tuple[List[str], Optional[Dict]
     }
 
 
-def register_student_for_event(student_id: int, event_id: int) -> Tuple[str, str]:
-    """Attempt to register a student for an event.
+def register_student_for_event(
+    student_id: int, event_id: int, responses: Optional[List[Dict[str, str]]] = None
+) -> Tuple[str, str]:
+    """Attempt to register a student for an event with questionnaire answers.
 
     Returns a (flash_category, message) tuple while enforcing duplicate
     prevention and event capacity limits.
@@ -121,7 +124,12 @@ def register_student_for_event(student_id: int, event_id: int) -> Tuple[str, str
     if event.seats_left <= 0:
         return "danger", f"Sorry, '{event.title}' has reached maximum capacity."
 
-    registration = Registration(student_id=student_id, event_id=event.id)
+    responses_payload = json.dumps(responses) if responses else None
+    registration = Registration(
+        student_id=student_id,
+        event_id=event.id,
+        responses_json=responses_payload,
+    )
     try:
         db.session.add(registration)
         db.session.commit()

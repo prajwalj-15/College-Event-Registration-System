@@ -1,10 +1,11 @@
 /**
  * CampusPulse Student Dashboard Interactions
- * Handles registration confirmation prompts and cancellation modal workflow.
+ * Handles cancellation confirmation modal and viewing submitted registration answers.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
   initCancelModal();
+  initAnswersModal();
 });
 
 function initCancelModal() {
@@ -37,5 +38,38 @@ function initCancelModal() {
     if (e.target === modal) {
       modal.classList.remove("open");
     }
+  });
+}
+
+function initAnswersModal() {
+  const modal = document.getElementById("answersModal");
+  const titleEl = document.getElementById("answersEventTitle");
+  const listEl = document.getElementById("answersList");
+  const closeBtns = document.querySelectorAll("[data-close-answers]");
+
+  if (!modal || !listEl) return;
+
+  document.querySelectorAll(".js-view-answers").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      let answers = [];
+      try {
+        answers = JSON.parse(btn.dataset.answers || "[]");
+      } catch (_err) {
+        answers = [];
+      }
+      if (titleEl) titleEl.textContent = btn.dataset.title || "";
+      if (window.renderAnswerItems) {
+        window.renderAnswerItems(listEl, answers);
+      }
+      modal.classList.add("open");
+    });
+  });
+
+  closeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => modal.classList.remove("open"));
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
   });
 }

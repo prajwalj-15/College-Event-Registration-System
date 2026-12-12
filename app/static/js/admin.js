@@ -6,6 +6,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   initEventModal();
   initRosterFilter();
+  initAdminAnswersModal();
 });
 
 function initEventModal() {
@@ -97,4 +98,39 @@ function initRosterFilter() {
 
   if (eventFilter) eventFilter.addEventListener("change", filterRows);
   if (searchFilter) searchFilter.addEventListener("input", filterRows);
+}
+
+function initAdminAnswersModal() {
+  const modal = document.getElementById("adminAnswersModal");
+  const studentEl = document.getElementById("adminAnswersStudent");
+  const eventEl = document.getElementById("adminAnswersEvent");
+  const listEl = document.getElementById("adminAnswersList");
+  const closeBtns = document.querySelectorAll("[data-close-admin-answers]");
+
+  if (!modal || !listEl) return;
+
+  document.querySelectorAll(".js-admin-view-answers").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      let answers = [];
+      try {
+        answers = JSON.parse(btn.dataset.answers || "[]");
+      } catch (_err) {
+        answers = [];
+      }
+      if (studentEl) studentEl.textContent = btn.dataset.student || "";
+      if (eventEl) eventEl.textContent = btn.dataset.event || "";
+      if (window.renderAnswerItems) {
+        window.renderAnswerItems(listEl, answers);
+      }
+      modal.classList.add("open");
+    });
+  });
+
+  closeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => modal.classList.remove("open"));
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
 }

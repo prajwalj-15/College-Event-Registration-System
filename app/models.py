@@ -1,7 +1,9 @@
+import json
 from datetime import datetime
 from flask import url_for
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import check_password_hash, generate_password_hash
+from app.event_questions import get_questions_for_event
 
 db = SQLAlchemy()
 
@@ -83,6 +85,10 @@ class Event(db.Model):
         default_img = CATEGORY_DEFAULT_IMAGES.get(self.category, "images/default-event.svg")
         return url_for("static", filename=default_img)
 
+    @property
+    def registration_questions(self):
+        return get_questions_for_event(self)
+
 
 class Registration(db.Model):
     __tablename__ = "registrations"
@@ -103,7 +109,18 @@ class Registration(db.Model):
         nullable=False,
         index=True,
     )
+    responses_json = db.Column(db.Text, nullable=True)
     registered_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
     student = db.relationship("User", back_populates="registrations")
     event = db.relationship("Event", back_populates="registrations")
+
+    @property
+    def parsed_responses(self):
+        if not self.responses_json:
+            return []
+        try:
+            data = json.loads(self.responses_json)
+            return data if isinstance(data, list) else []
+        except ValueError:
+            return []

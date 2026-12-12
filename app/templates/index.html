@@ -127,9 +127,14 @@
                 {% elif is_full %}
                   <button type="button" class="btn btn-secondary btn-block" disabled>Event Full</button>
                 {% else %}
-                  <form method="POST" action="{{ url_for('student.register_event', event_id=event.id) }}" style="width: 100%;">
-                    <button type="submit" class="btn btn-primary btn-block">Register Now</button>
-                  </form>
+                  <a
+                    href="{{ url_for('student.register_event_page', event_id=event.id) }}"
+                    class="btn btn-primary btn-block js-open-reg-modal"
+                    data-event-title="{{ event.title }}"
+                    data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
+                    data-action="{{ url_for('student.register_event', event_id=event.id) }}"
+                    data-questions='{{ event.registration_questions | tojson | forceescape }}'
+                  >Register Now</a>
                 {% endif %}
               {% elif current_user and current_user.role == 'admin' %}
                 <a class="btn btn-secondary btn-block" href="{{ url_for('admin.dashboard') }}">Manage in Admin Portal</a>
@@ -161,6 +166,10 @@
     </div>
   {% endif %}
 </section>
+
+{% if current_user and current_user.role == 'student' %}
+  {% include "student/_questions_modal.html" %}
+{% endif %}
 
 {% if not current_user %}
 <!-- Quick Login & Auto-Register Modal -->

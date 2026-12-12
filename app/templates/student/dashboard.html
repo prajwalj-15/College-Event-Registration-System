@@ -69,12 +69,22 @@
                 <td>{{ reg.registered_at.strftime('%b %d, %Y %I:%M %p') }}</td>
                 <td><span class="badge badge-success">Confirmed</span></td>
                 <td>
-                  <button
-                    type="button"
-                    class="btn btn-outline-danger btn-sm js-cancel-btn"
-                    data-title="{{ reg.event.title }}"
-                    data-action="{{ url_for('student.cancel_registration', registration_id=reg.id) }}"
-                  >Cancel</button>
+                  <div class="table-actions">
+                    {% if reg.parsed_responses %}
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm js-view-answers"
+                        data-title="{{ reg.event.title }}"
+                        data-answers='{{ reg.parsed_responses | tojson | forceescape }}'
+                      >Answers</button>
+                    {% endif %}
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm js-cancel-btn"
+                      data-title="{{ reg.event.title }}"
+                      data-action="{{ url_for('student.cancel_registration', registration_id=reg.id) }}"
+                    >Cancel</button>
+                  </div>
                 </td>
               </tr>
             {% endfor %}
@@ -161,9 +171,14 @@
                 {% elif is_full %}
                   <button type="button" class="btn btn-secondary btn-block" disabled>Capacity Full</button>
                 {% else %}
-                  <form method="POST" action="{{ url_for('student.register_event', event_id=event.id) }}" style="width: 100%;">
-                    <button type="submit" class="btn btn-primary btn-block">Register Now</button>
-                  </form>
+                  <a
+                    href="{{ url_for('student.register_event_page', event_id=event.id) }}"
+                    class="btn btn-primary btn-block js-open-reg-modal"
+                    data-event-title="{{ event.title }}"
+                    data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
+                    data-action="{{ url_for('student.register_event', event_id=event.id) }}"
+                    data-questions='{{ event.registration_questions | tojson | forceescape }}'
+                  >Register Now</a>
                 {% endif %}
               </div>
             </div>
@@ -180,6 +195,23 @@
       </div>
     {% endif %}
   </section>
+</div>
+
+{% include "student/_questions_modal.html" %}
+
+<!-- View Submitted Answers Modal -->
+<div id="answersModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="answersModalTitle">
+  <div class="modal-dialog" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3 id="answersModalTitle" class="modal-title">Your Registration Answers</h3>
+      <button type="button" class="modal-close" data-close-answers aria-label="Close">&times;</button>
+    </div>
+    <p style="margin-top: 0; color: var(--text-secondary);">Event: <strong id="answersEventTitle"></strong></p>
+    <div id="answersList" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+    <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+      <button type="button" class="btn btn-secondary" data-close-answers>Close</button>
+    </div>
+  </div>
 </div>
 
 <!-- Cancel Confirmation Modal -->

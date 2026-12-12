@@ -204,6 +204,7 @@
               <th>Email</th>
               <th>Event</th>
               <th>Registered At</th>
+              <th>Responses</th>
             </tr>
           </thead>
           <tbody id="rosterTableBody">
@@ -218,10 +219,23 @@
                 <td>{{ reg.student.email }}</td>
                 <td><span class="badge badge-primary">{{ reg.event.title }}</span></td>
                 <td>{{ reg.registered_at.strftime('%b %d, %Y %I:%M %p') }}</td>
+                <td>
+                  {% if reg.parsed_responses %}
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm js-admin-view-answers"
+                      data-student="{{ reg.student.full_name }}"
+                      data-event="{{ reg.event.title }}"
+                      data-answers='{{ reg.parsed_responses | tojson | forceescape }}'
+                    >View Answers</button>
+                  {% else %}
+                    <span style="color: var(--text-muted); font-size: 0.82rem;">—</span>
+                  {% endif %}
+                </td>
               </tr>
             {% endfor %}
             <tr id="rosterEmptyFilter" style="display: none;">
-              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+              <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
                 No student registrations match the current filter.
               </td>
             </tr>
@@ -235,6 +249,24 @@
       </div>
     {% endif %}
   </section>
+</div>
+
+<!-- Student Responses Modal -->
+<div id="adminAnswersModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminAnswersTitle">
+  <div class="modal-dialog" style="max-width: 520px;">
+    <div class="modal-header">
+      <h3 id="adminAnswersTitle" class="modal-title">Student Registration Responses</h3>
+      <button type="button" class="modal-close" data-close-admin-answers aria-label="Close">&times;</button>
+    </div>
+    <p style="margin-top: 0; color: var(--text-secondary);">
+      Student: <strong id="adminAnswersStudent"></strong> &bull;
+      Event: <strong id="adminAnswersEvent"></strong>
+    </p>
+    <div id="adminAnswersList" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+    <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+      <button type="button" class="btn btn-secondary" data-close-admin-answers>Close</button>
+    </div>
+  </div>
 </div>
 
 <!-- Create / Edit Event Modal -->

@@ -1,4 +1,5 @@
 from flask import Flask, g, render_template, session
+from sqlalchemy import inspect, text
 from app.config import Config
 from app.models import User, db
 from app.routes.admin import admin_bp
@@ -44,7 +45,18 @@ def create_app(config_class=Config) -> Flask:
 
     with app.app_context():
         db.create_all()
+        _ensure_schema_columns()
         if app.config.get("AUTO_SEED_DEMO_DATA"):
             seed_demo_data()
 
     return app
+
+
+def _ensure_schema_columns() -> None:
+    """Safely add newly introduced columns to existing local databases."""
+    inspector = inspect(db.engine)
+    if "registrations" in inspector.get_table_names():
+        columns = {col["name"] for col in inspector.get_columns("registrations")}
+        if "responses_json" not in columns:
+            db.session.execute(text("ALTER TABLE registrations ADD COLUMN responses_json TEXT NULL"))
+            db.session.commit()

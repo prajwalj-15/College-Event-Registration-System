@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Register for {{ event.title }} — CampusPulse{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+  <div class="container dashboard-header-inner">
+    <div>
+      <h1 class="dashboard-title">Complete Event Registration</h1>
+      <p class="dashboard-subtitle">
+        Please answer the event questions below to confirm your seat for <strong>{{ event.title }}</strong>.
+      </p>
+    </div>
+    <div>
+      <a class="btn btn-secondary" href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="max-width: 780px;">
+  <div class="panel">
+    <div style="display: grid; grid-template-columns: 220px 1fr; gap: 1.25rem; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border);">
+      <div style="border-radius: var(--radius-md); overflow: hidden;">
+        <img src="{{ event.resolved_image_url }}" alt="{{ event.title }}">
+      </div>
+      <div>
+        <span class="badge badge-primary" style="margin-bottom: 0.45rem;">{{ event.category }}</span>
+        <h2 style="margin: 0 0 0.4rem; font-size: 1.35rem;">{{ event.title }}</h2>
+        <p style="margin: 0 0 0.5rem; color: var(--text-secondary); font-size: 0.92rem;">{{ event.description }}</p>
+        <div style="font-size: 0.86rem; color: var(--text-muted);">
+          <strong>Date:</strong> {{ event.formatted_date }} &bull;
+          <strong>Venue:</strong> {{ event.venue }} &bull;
+          <strong>Seats Left:</strong> {{ event.seats_left }} / {{ event.capacity }}
+        </div>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('student.register_event', event_id=event.id) }}">
+      {% for q in questions %}
+        {% set field_name = 'q_' ~ q.key %}
+        {% set current_val = submitted_values.get(field_name, '') %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field_name }}">
+            {{ loop.index }}. {{ q.label }}
+            {% if q.required %}<span style="color: var(--danger);">*</span>{% endif %}
+          </label>
+
+          {% if q.type == 'select' %}
+            <select
+              id="{{ field_name }}"
+              name="{{ field_name }}"
+              class="form-control"
+              {% if q.required %}required{% endif %}
+            >
+              <option value="">Select an option...</option>
+              {% for opt in q.options %}
+                <option value="{{ opt }}" {% if current_val == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input
+              type="text"
+              id="{{ field_name }}"
+              name="{{ field_name }}"
+              class="form-control"
+              value="{{ current_val }}"
+              placeholder="{{ q.placeholder or 'Enter your answer' }}"
+              maxlength="300"
+              {% if q.required %}required{% endif %}
+            >
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.35rem;">
+        <a class="btn btn-secondary" href="{{ url_for('student.dashboard') }}">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">Submit Answers &amp; Confirm Seat</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

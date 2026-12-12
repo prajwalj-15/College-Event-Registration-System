@@ -17,8 +17,8 @@ INSERT IGNORE INTO events (id, title, description, category, event_date, venue, 
   (5, 'Campus Placement & Career Summit', 'Resume clinics, mock technical interviews, and panel Q&A with hiring managers from top software firms.', 'Career', DATE_ADD(NOW(), INTERVAL 22 DAY), 'Seminar Hall 2, Placement Cell', 150, 'images/career-summit.svg', 1),
   (6, 'Inter-Department Annual Sports Meet', 'Track and field athletics, 3x3 basketball, table tennis, and relay championships across all departments.', 'Sports', DATE_ADD(NOW(), INTERVAL 26 DAY), 'University Sports Complex', 200, 'images/sports-meet.svg', 1);
 
-INSERT IGNORE INTO registrations (student_id, event_id) VALUES
-  (2, 1),
-  (2, 2),
-  (3, 1),
-  (3, 4);
+INSERT IGNORE INTO registrations (student_id, event_id, responses_json) VALUES
+  (2, 1, '[{"question": "Which symposium track interests you most?", "answer": "Cloud & Kubernetes"}, {"question": "Current experience level with Cloud / AI", "answer": "Intermediate"}, {"question": "Will you bring a laptop for the live demo?", "answer": "Yes"}]'),
+  (2, 2, '[{"question": "Team Name (or enter ''Solo / Looking for Team'')", "answer": "CloudBuilders"}, {"question": "Your primary role in the hackathon", "answer": "Backend / DevOps"}, {"question": "Preferred tech stack / tools", "answer": "Python Flask, MySQL, Docker"}, {"question": "Meal & overnight accommodation preference", "answer": "Vegetarian (Overnight Stay)"}]'),
+  (3, 1, '[{"question": "Which symposium track interests you most?", "answer": "Generative AI & LLMs"}, {"question": "Current experience level with Cloud / AI", "answer": "Beginner"}, {"question": "Will you bring a laptop for the live demo?", "answer": "Yes"}]'),
+  (3, 4, '[{"question": "Prior Robotics / IoT experience", "answer": "Basic Arduino / ESP32"}, {"question": "Preferred hands-on workshop kit", "answer": "ESP32 IoT Sensor Node"}, {"question": "Will you bring your own laptop with IDE?", "answer": "Yes, bringing my laptop"}]');

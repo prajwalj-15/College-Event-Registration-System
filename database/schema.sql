@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   id INT AUTO_INCREMENT PRIMARY KEY,
   student_id INT NOT NULL,
   event_id INT NOT NULL,
+  responses_json TEXT NULL,
   registered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_student_event (student_id, event_id),
   INDEX idx_reg_student (student_id),

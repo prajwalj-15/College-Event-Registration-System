@@ -2,7 +2,7 @@ from typing import Optional
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 from sqlalchemy.exc import IntegrityError
 from app.models import Event, User, db
-from app.utils import is_valid_email, register_student_for_event, validate_student_registration
+from app.utils import is_valid_email, validate_student_registration
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -96,8 +96,11 @@ def login():
         flash(f"Welcome back, {user.full_name}!", "success")
 
         if pending_event:
-            category, message = register_student_for_event(user.id, pending_event.id)
-            flash(message, category)
+            flash(
+                f"Please answer the quick questions below to complete your registration for '{pending_event.title}'.",
+                "info",
+            )
+            return redirect(url_for("student.register_event_page", event_id=pending_event.id))
 
         return redirect(url_for("student.dashboard"))
 

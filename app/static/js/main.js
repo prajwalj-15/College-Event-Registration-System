@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initEventFiltering();
   initClientValidation();
   initQuickLoginModal();
+  initEventQuestionsModal();
 });
 
 function initNavbarToggle() {
@@ -141,3 +142,123 @@ function initQuickLoginModal() {
     if (e.target === modal) modal.classList.remove("open");
   });
 }
+
+function initEventQuestionsModal() {
+  const modal = document.getElementById("eventQuestionsModal");
+  const form = document.getElementById("eventQuestionsForm");
+  const fieldsWrap = document.getElementById("regModalFields");
+  const titleEl = document.getElementById("regModalEventTitle");
+  const metaEl = document.getElementById("regModalEventMeta");
+  const closeBtns = document.querySelectorAll("[data-close-reg-modal]");
+
+  if (!modal || !form || !fieldsWrap) return;
+
+  document.querySelectorAll(".js-open-reg-modal").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      let questions = [];
+      try {
+        questions = JSON.parse(btn.dataset.questions || "[]");
+      } catch (_err) {
+        window.location.href = btn.getAttribute("href");
+        return;
+      }
+
+      form.setAttribute("action", btn.dataset.action || "");
+      if (titleEl) titleEl.textContent = btn.dataset.eventTitle || "Event Registration";
+      if (metaEl) metaEl.textContent = btn.dataset.eventMeta || "";
+
+      fieldsWrap.innerHTML = "";
+      questions.forEach((q, idx) => {
+        const group = document.createElement("div");
+        group.className = "form-group";
+
+        const label = document.createElement("label");
+        label.className = "form-label";
+        const fieldId = `modal_q_${q.key}`;
+        label.setAttribute("for", fieldId);
+        label.textContent = `${idx + 1}. ${q.label}${q.required ? " *" : ""}`;
+        group.appendChild(label);
+
+        if (q.type === "select") {
+          const select = document.createElement("select");
+          select.id = fieldId;
+          select.name = `q_${q.key}`;
+          select.className = "form-control";
+          if (q.required) select.required = true;
+
+          const placeholderOpt = document.createElement("option");
+          placeholderOpt.value = "";
+          placeholderOpt.textContent = "Select an option...";
+          select.appendChild(placeholderOpt);
+
+          (q.options || []).forEach((optText) => {
+            const opt = document.createElement("option");
+            opt.value = optText;
+            opt.textContent = optText;
+            select.appendChild(opt);
+          });
+          group.appendChild(select);
+        } else {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = fieldId;
+          input.name = `q_${q.key}`;
+          input.className = "form-control";
+          input.maxLength = 300;
+          input.placeholder = q.placeholder || "Enter your answer";
+          if (q.required) input.required = true;
+          group.appendChild(input);
+        }
+
+        fieldsWrap.appendChild(group);
+      });
+
+      modal.classList.add("open");
+    });
+  });
+
+  closeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => modal.classList.remove("open"));
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+}
+
+window.renderAnswerItems = function renderAnswerItems(container, answers) {
+  if (!container) return;
+  container.innerHTML = "";
+  if (!answers || !answers.length) {
+    const empty = document.createElement("p");
+    empty.style.color = "var(--text-muted)";
+    empty.textContent = "No questionnaire answers recorded.";
+    container.appendChild(empty);
+    return;
+  }
+
+  answers.forEach((item) => {
+    const box = document.createElement("div");
+    box.style.padding = "0.7rem 0.85rem";
+    box.style.background = "var(--bg)";
+    box.style.border = "1px solid var(--border)";
+    box.style.borderRadius = "var(--radius-sm)";
+
+    const qEl = document.createElement("div");
+    qEl.style.fontSize = "0.82rem";
+    qEl.style.fontWeight = "600";
+    qEl.style.color = "var(--text-secondary)";
+    qEl.textContent = item.question;
+
+    const aEl = document.createElement("div");
+    aEl.style.fontSize = "0.94rem";
+    aEl.style.fontWeight = "600";
+    aEl.style.marginTop = "0.2rem";
+    aEl.textContent = item.answer;
+
+    box.appendChild(qEl);
+    box.appendChild(aEl);
+    container.appendChild(box);
+  });
+};
