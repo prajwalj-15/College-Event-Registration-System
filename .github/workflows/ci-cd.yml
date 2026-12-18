@@ -68,7 +68,10 @@ jobs:
           PY
 
       - name: Run automated pytest suite
-        run: pytest -v
+        working-directory: .
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -v
 
   docker-build:
     name: Docker Image Build Verification
