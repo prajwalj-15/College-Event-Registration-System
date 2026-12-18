@@ -63,6 +63,13 @@ class Event(db.Model):
         cascade="all, delete-orphan",
         lazy="selectin",
     )
+    messages = db.relationship(
+        "EventMessage",
+        back_populates="event",
+        cascade="all, delete-orphan",
+        order_by="EventMessage.created_at.desc()",
+        lazy=True,
+    )
 
     @property
     def registered_count(self) -> int:
@@ -128,3 +135,64 @@ class Registration(db.Model):
             return data if isinstance(data, list) else []
         except ValueError:
             return []
+
+
+class EventMessage(db.Model):
+    __tablename__ = "event_messages"
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(
+        db.Integer,
+        db.ForeignKey("events.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    sender_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    subject = db.Column(db.String(150), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    recipient_count = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    event = db.relationship("Event", back_populates="messages")
+    sender = db.relationship("User")
+    notifications = db.relationship(
+        "Notification",
+        back_populates="event_message",
+        cascade="all, delete-orphan",
+        lazy=True,
+    )
+
+
+class Notification(db.Model):
+    __tablename__ = "notifications"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    event_id = db.Column(
+        db.Integer,
+        db.ForeignKey("events.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    event_message_id = db.Column(
+        db.Integer,
+        db.ForeignKey("event_messages.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    title = db.Column(db.String(150), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    user = db.relationship("User")
+    event = db.relationship("Event")
+    event_message = db.relationship("EventMessage", back_populates="notifications")

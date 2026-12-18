@@ -1,201 +1,229 @@
 {% extends "base.html" %}
-{% block title %}Student Dashboard — CampusPulse{% endblock %}
+{% from "macros/_event_card.html" import render_event_card %}
+{% block title %}Student Dashboard — CampusConnect{% endblock %}
 
 {% block content %}
-<section class="dashboard-header">
-  <div class="container dashboard-header-inner">
+{% set total_events_count = upcoming_events | length %}
+{% set participation_pct = ((my_registrations | length / total_events_count) * 100) | round | int if total_events_count > 0 else 0 %}
+
+<!-- Welcome Banner -->
+<section class="welcome-banner">
+  <div class="welcome-user-row">
+    <span class="welcome-avatar-lg">{{ current_user.full_name[:2] | upper }}</span>
     <div>
-      <h1 class="dashboard-title">Welcome, {{ current_user.full_name }}</h1>
-      <p class="dashboard-subtitle">
+      <span class="welcome-eyebrow">Student Workspace &bull; {{ current_user.department or 'General' }}</span>
+      <h1 class="welcome-title">Welcome, {{ current_user.full_name }}</h1>
+      <p class="welcome-subtitle">
         Roll/USN: <strong>{{ current_user.student_roll or 'N/A' }}</strong> &bull;
-        Department: <strong>{{ current_user.department or 'General' }}</strong>
+        {{ current_user.email }}
       </p>
     </div>
-    <div>
-      <a class="btn btn-secondary" href="{{ url_for('main.index') }}">Public Event Feed</a>
-    </div>
+  </div>
+  <div class="welcome-actions">
+    <a class="btn btn-primary" href="{{ url_for('main.events') }}">Explore Events</a>
+    <a class="btn btn-secondary" href="{{ url_for('student.registrations') }}">My Registrations</a>
+    <a class="btn btn-secondary" href="{{ url_for('student.profile') }}">Profile</a>
   </div>
 </section>
 
-<div class="container">
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-label">My Registrations</div>
-      <div class="kpi-value">{{ my_registrations | length }}</div>
-      <div class="kpi-hint">Active event passes</div>
+<!-- Quick Navigation Links -->
+<div class="quick-links-grid">
+  <a class="quick-link-card" href="{{ url_for('main.events') }}">
+    <span class="quick-link-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    </span>
+    <div>
+      <div class="quick-link-title">Explore Events</div>
+      <div class="quick-link-sub">{{ available_to_join_count }} open events</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Upcoming Events</div>
-      <div class="kpi-value">{{ upcoming_events | length }}</div>
-      <div class="kpi-hint">Scheduled across campus</div>
+  </a>
+  <a class="quick-link-card" href="{{ url_for('student.registrations') }}">
+    <span class="quick-link-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+    </span>
+    <div>
+      <div class="quick-link-title">My Registrations</div>
+      <div class="quick-link-sub">{{ my_registrations | length }} confirmed passes</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Available to Join</div>
-      <div class="kpi-value">{{ available_to_join_count }}</div>
-      <div class="kpi-hint">Open events not yet joined</div>
+  </a>
+  <a class="quick-link-card" href="{{ url_for('main.notifications') }}">
+    <span class="quick-link-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+    </span>
+    <div>
+      <div class="quick-link-title">Notifications</div>
+      <div class="quick-link-sub">{{ nav_notifications_count }} active alerts</div>
+    </div>
+  </a>
+  <a class="quick-link-card" href="{{ url_for('student.profile') }}">
+    <span class="quick-link-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    </span>
+    <div>
+      <div class="quick-link-title">Student Profile</div>
+      <div class="quick-link-sub">Account &amp; security</div>
+    </div>
+  </a>
+</div>
+
+<!-- Student Registration Summary KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">My Registrations</div>
+    <div class="kpi-value">{{ my_registrations | length }}</div>
+    <div class="kpi-hint">Confirmed event seats</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Upcoming Events</div>
+    <div class="kpi-value">{{ upcoming_events | length }}</div>
+    <div class="kpi-hint">Scheduled across campus</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Available to Join</div>
+    <div class="kpi-value">{{ available_to_join_count }}</div>
+    <div class="kpi-hint">Open events not yet joined</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Campus Participation</div>
+    <div class="kpi-value">{{ participation_pct }}%</div>
+    <div class="progress-track" style="margin-top: 0.55rem;">
+      <div class="progress-fill" style="width: {{ [participation_pct, 100] | min }}%;"></div>
     </div>
   </div>
+</div>
 
-  <!-- My Registered Events -->
-  <section class="panel" aria-labelledby="myEventsHeading">
-    <div class="panel-header">
-      <div>
-        <h2 id="myEventsHeading" class="panel-title">My Registered Events</h2>
+<div class="dashboard-split">
+  <div>
+    <!-- Student Registration Summary Table -->
+    <section class="panel" aria-labelledby="myEventsHeading">
+      <div class="panel-header">
+        <div>
+          <h2 id="myEventsHeading" class="panel-title">My Registration Summary</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span class="badge badge-primary">{{ my_registrations | length }} Confirmed</span>
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('student.registrations') }}">View All</a>
+        </div>
       </div>
-      <span class="badge badge-primary">{{ my_registrations | length }} Confirmed</span>
-    </div>
 
-    {% if my_registrations %}
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Category</th>
-              <th>Date &amp; Time</th>
-              <th>Venue</th>
-              <th>Registered On</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for reg in my_registrations %}
+      {% if my_registrations %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td><strong>{{ reg.event.title }}</strong></td>
-                <td><span class="badge badge-primary">{{ reg.event.category }}</span></td>
-                <td>{{ reg.event.formatted_date }}</td>
-                <td>{{ reg.event.venue }}</td>
-                <td>{{ reg.registered_at.strftime('%b %d, %Y %I:%M %p') }}</td>
-                <td><span class="badge badge-success">Confirmed</span></td>
-                <td>
-                  <div class="table-actions">
-                    {% if reg.parsed_responses %}
+                <th>Event</th>
+                <th>Category</th>
+                <th>Date &amp; Time</th>
+                <th>Venue</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reg in my_registrations %}
+                <tr>
+                  <td><strong>{{ reg.event.title }}</strong></td>
+                  <td><span class="badge badge-primary">{{ reg.event.category }}</span></td>
+                  <td>{{ reg.event.formatted_date }}</td>
+                  <td>{{ reg.event.venue }}</td>
+                  <td><span class="badge badge-success">Confirmed</span></td>
+                  <td>
+                    <div class="table-actions">
+                      {% if reg.parsed_responses %}
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm js-view-answers"
+                          data-title="{{ reg.event.title }}"
+                          data-answers='{{ reg.parsed_responses | tojson | forceescape }}'
+                        >Answers</button>
+                      {% endif %}
                       <button
                         type="button"
-                        class="btn btn-secondary btn-sm js-view-answers"
+                        class="btn btn-outline-danger btn-sm js-cancel-btn"
                         data-title="{{ reg.event.title }}"
-                        data-answers='{{ reg.parsed_responses | tojson | forceescape }}'
-                      >Answers</button>
-                    {% endif %}
-                    <button
-                      type="button"
-                      class="btn btn-outline-danger btn-sm js-cancel-btn"
-                      data-title="{{ reg.event.title }}"
-                      data-action="{{ url_for('student.cancel_registration', registration_id=reg.id) }}"
-                    >Cancel</button>
-                  </div>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <div class="empty-state">
-        <h3>No event registrations yet</h3>
-        <p>Browse the upcoming college events below and click <strong>Register Now</strong> to reserve your seat.</p>
-      </div>
-    {% endif %}
-  </section>
+                        data-action="{{ url_for('student.cancel_registration', registration_id=reg.id) }}"
+                      >Cancel</button>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No event registrations yet</h3>
+          <p>Browse upcoming college events below and click <strong>Register Now</strong> to reserve your seat.</p>
+        </div>
+      {% endif %}
+    </section>
 
-  <!-- Browse & Register Upcoming Events -->
-  <section aria-labelledby="browseHeading">
-    <div class="section-header">
-      <div>
-        <h2 id="browseHeading" class="section-title">Explore &amp; Register for Events</h2>
-        <p class="section-subtitle">Duplicate registrations are automatically prevented.</p>
+    <!-- Upcoming Events Grid -->
+    <section aria-labelledby="browseHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="browseHeading" class="section-title">Upcoming Campus Events</h2>
+          <p class="section-subtitle">Duplicate registrations are automatically prevented.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="filter-bar">
-      <div class="category-pills">
-        <button type="button" class="pill-btn active" data-category="all">All</button>
-        {% for cat in categories %}
-          <button type="button" class="pill-btn" data-category="{{ cat }}">{{ cat }}</button>
-        {% endfor %}
+      <div class="filter-bar">
+        <div class="category-pills">
+          <button type="button" class="pill-btn active" data-category="all">All</button>
+          {% for cat in categories %}
+            <button type="button" class="pill-btn" data-category="{{ cat }}">{{ cat }}</button>
+          {% endfor %}
+        </div>
+        <div class="search-input-wrap">
+          <input type="search" id="eventSearch" class="search-input" placeholder="Search events or venues...">
+        </div>
       </div>
-      <div class="search-input-wrap">
-        <input type="search" id="eventSearch" class="search-input" placeholder="Search events or venues...">
-      </div>
-    </div>
 
-    {% if upcoming_events %}
-      <div class="events-grid" id="eventsGrid">
-        {% for event in upcoming_events %}
-          {% set fill_pct = ((event.registered_count / event.capacity) * 100) | round | int if event.capacity > 0 else 100 %}
-          {% set is_full = event.seats_left <= 0 %}
-          {% set is_registered = event.id in registered_event_ids %}
-          <article
-            class="event-card"
-            data-category="{{ event.category }}"
-            data-search="{{ event.title }} {{ event.category }} {{ event.venue }} {{ event.description }}"
-          >
-            <div class="event-card-media">
-              <img src="{{ event.resolved_image_url }}" alt="{{ event.title }}">
-              <span class="event-category-tag">{{ event.category }}</span>
-            </div>
-            <div class="event-card-body">
-              <div class="event-date-row">
-                <span>{{ event.formatted_date }}</span>
-                {% if is_registered %}
-                  <span class="badge badge-primary">Registered</span>
-                {% elif is_full %}
-                  <span class="badge badge-danger">Full</span>
-                {% else %}
-                  <span class="badge badge-success">{{ event.seats_left }} seats left</span>
-                {% endif %}
+      {% if upcoming_events %}
+        <div class="events-grid" id="eventsGrid">
+          {% for event in upcoming_events %}
+            {{ render_event_card(event, current_user, registered_event_ids) }}
+          {% endfor %}
+        </div>
+        <div id="emptyFilterState" class="empty-state" style="display: none; margin-top: 1.25rem;">
+          <h3>No matching events found</h3>
+          <p>Try selecting another category or clearing your search query.</p>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No upcoming events available</h3>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Right Rail: Interactive Event Calendar & Notifications -->
+  <aside class="dashboard-side-rail">
+    {% include "partials/_calendar_widget.html" %}
+
+    <section class="panel" style="margin-bottom: 0;">
+      <div class="panel-header">
+        <h3 class="panel-title">Notifications</h3>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('main.notifications') }}">View all</a>
+      </div>
+      {% if notifications_preview %}
+        <div class="notif-list">
+          {% for item in notifications_preview %}
+            <a class="notif-item" href="{{ item.link }}">
+              <div>
+                <span class="badge {% if item.type == 'message' %}badge-primary{% elif item.type == 'registration' %}badge-success{% elif item.type == 'alert' %}badge-warning{% else %}badge-info{% endif %}">{{ item.badge }}</span>
+                <div class="notif-item-title">{{ item.title }}</div>
+                <div class="notif-item-msg">{{ item.message }}</div>
               </div>
-              <h3 class="event-title">{{ event.title }}</h3>
-              <p class="event-desc">{{ event.description }}</p>
-              <div class="event-meta">
-                <span><strong>Venue:</strong> {{ event.venue }}</span>
-              </div>
-
-              <div class="capacity-wrap">
-                <div class="capacity-header">
-                  <span>Seats Filled</span>
-                  <span>{{ event.registered_count }} / {{ event.capacity }}</span>
-                </div>
-                <div class="progress-track">
-                  <div
-                    class="progress-fill {% if is_full %}full{% elif fill_pct >= 80 %}near-full{% endif %}"
-                    style="width: {{ [fill_pct, 100] | min }}%;"
-                  ></div>
-                </div>
-              </div>
-
-              <div class="event-card-footer">
-                {% if is_registered %}
-                  <button type="button" class="btn btn-secondary btn-block" disabled>Already Registered &#10003;</button>
-                {% elif is_full %}
-                  <button type="button" class="btn btn-secondary btn-block" disabled>Capacity Full</button>
-                {% else %}
-                  <a
-                    href="{{ url_for('student.register_event_page', event_id=event.id) }}"
-                    class="btn btn-primary btn-block js-open-reg-modal"
-                    data-event-title="{{ event.title }}"
-                    data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
-                    data-action="{{ url_for('student.register_event', event_id=event.id) }}"
-                    data-questions='{{ event.registration_questions | tojson | forceescape }}'
-                    data-eligibility='{{ event.eligibility_criteria | tojson | forceescape }}'
-                  >Register Now</a>
-                {% endif %}
-              </div>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-      <div id="emptyFilterState" class="empty-state" style="display: none; margin-top: 1.5rem;">
-        <h3>No matching events found</h3>
-        <p>Try selecting another category or clearing your search query.</p>
-      </div>
-    {% else %}
-      <div class="empty-state">
-        <h3>No upcoming events available</h3>
-      </div>
-    {% endif %}
-  </section>
+              <span>&rsaquo;</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="section-subtitle">No recent notifications.</p>
+      {% endif %}
+    </section>
+  </aside>
 </div>
 
 {% include "student/_questions_modal.html" %}
@@ -232,5 +260,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/student.js', v='3') }}"></script>
+<script src="{{ url_for('static', filename='js/student.js', v='4') }}"></script>
 {% endblock %}

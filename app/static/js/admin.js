@@ -1,11 +1,14 @@
 /**
- * CampusPulse Admin Dashboard Interactions
- * Handles Create/Edit Event modal, capacity quick-adjust, and student roster filtering.
+ * CampusConnect Admin Dashboard Interactions
+ * Handles Create/Edit/Delete Event modals and student roster filtering.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
   initEventModal();
+  initDeleteEventModal();
   initRosterFilter();
+  initStudentSummaryFilter();
+  initNotifyEventShortcuts();
   initAdminAnswersModal();
 });
 
@@ -66,6 +69,31 @@ function initEventModal() {
   });
 }
 
+function initDeleteEventModal() {
+  const modal = document.getElementById("deleteEventModal");
+  const nameEl = document.getElementById("deleteEventName");
+  const form = document.getElementById("deleteEventForm");
+  const closeBtns = document.querySelectorAll("[data-close-delete-modal]");
+
+  if (!modal || !form) return;
+
+  document.querySelectorAll(".js-delete-event").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (nameEl) nameEl.textContent = btn.dataset.title || "this event";
+      form.setAttribute("action", btn.dataset.deleteUrl || "");
+      modal.classList.add("open");
+    });
+  });
+
+  closeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => modal.classList.remove("open"));
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+}
+
 function initRosterFilter() {
   const eventFilter = document.getElementById("rosterEventFilter");
   const searchFilter = document.getElementById("rosterSearchInput");
@@ -98,6 +126,52 @@ function initRosterFilter() {
 
   if (eventFilter) eventFilter.addEventListener("change", filterRows);
   if (searchFilter) searchFilter.addEventListener("input", filterRows);
+}
+
+function initStudentSummaryFilter() {
+  const searchInput = document.getElementById("studentSummarySearch");
+  const rows = Array.from(document.querySelectorAll("#studentSummaryBody tr[data-search]"));
+  const emptyRow = document.getElementById("studentSummaryEmpty");
+
+  if (!searchInput || !rows.length) return;
+
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLowerCase();
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const matches = !query || (row.dataset.search || "").toLowerCase().includes(query);
+      row.style.display = matches ? "" : "none";
+      if (matches) visible += 1;
+    });
+
+    if (emptyRow) {
+      emptyRow.style.display = visible === 0 ? "" : "none";
+    }
+  });
+}
+
+function initNotifyEventShortcuts() {
+  const select = document.getElementById("msgEventSelect");
+  const subjectInput = document.getElementById("msgSubject");
+  const section = document.getElementById("event-messages");
+
+  if (!select) return;
+
+  document.querySelectorAll(".js-notify-event").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const eventId = btn.dataset.eventId || "";
+      if (eventId) {
+        select.value = eventId;
+      }
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (subjectInput) {
+        subjectInput.focus();
+      }
+    });
+  });
 }
 
 function initAdminAnswersModal() {

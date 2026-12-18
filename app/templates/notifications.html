@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Notifications — CampusConnect{% endblock %}
+
+{% block content %}
+<section class="welcome-banner">
+  <div class="welcome-user-row">
+    <span class="welcome-avatar-lg" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+      </svg>
+    </span>
+    <div>
+      <span class="welcome-eyebrow">Activity &amp; Seat Alerts</span>
+      <h1 class="welcome-title">Notifications Center</h1>
+      <p class="welcome-subtitle">
+        Live updates derived from your registrations, seat availability, and upcoming campus events.
+      </p>
+    </div>
+  </div>
+  <div class="welcome-actions">
+    {% if current_user.role == 'admin' %}
+      <a class="btn btn-primary" href="{{ url_for('admin.dashboard') }}">Back to Admin Dashboard</a>
+    {% else %}
+      <a class="btn btn-secondary" href="{{ url_for('student.registrations') }}">My Registrations</a>
+      <a class="btn btn-primary" href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Updates</div>
+    <div class="kpi-value">{{ counts.all }}</div>
+    <div class="kpi-hint">Active campus notifications</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Admin Messages</div>
+    <div class="kpi-value">{{ counts.message }}</div>
+    <div class="kpi-hint">{{ unread_messages }} unread organizer notice{{ '' if unread_messages == 1 else 's' }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Registrations</div>
+    <div class="kpi-value">{{ counts.registration }}</div>
+    <div class="kpi-hint">Booking activity</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Seat Alerts</div>
+    <div class="kpi-value">{{ counts.alert }}</div>
+    <div class="kpi-hint">High-demand events</div>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">All Notifications</h2>
+    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+      {% if unread_messages > 0 %}
+        <form method="POST" action="{{ url_for('main.mark_all_notifications_read') }}">
+          <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+        </form>
+      {% endif %}
+      <div class="category-pills" role="group" aria-label="Filter notifications">
+        <button type="button" class="pill-btn active js-notif-filter" data-notif-type="all">All ({{ counts.all }})</button>
+        <button type="button" class="pill-btn js-notif-filter" data-notif-type="message">Admin Messages ({{ counts.message }})</button>
+        <button type="button" class="pill-btn js-notif-filter" data-notif-type="registration">Registrations ({{ counts.registration }})</button>
+        <button type="button" class="pill-btn js-notif-filter" data-notif-type="alert">Alerts ({{ counts.alert }})</button>
+        <button type="button" class="pill-btn js-notif-filter" data-notif-type="upcoming">Upcoming ({{ counts.upcoming }})</button>
+      </div>
+    </div>
+  </div>
+
+  {% if notifications %}
+    <div id="notificationsFeed" class="notif-list">
+      {% for item in notifications %}
+        <div class="notif-item js-notif-card" data-notif-type="{{ item.type }}" style="cursor: default;">
+          <div>
+            {% if item.type == 'message' %}
+              <span class="badge badge-primary">{{ item.badge }}</span>
+              {% if not item.is_read %}
+                <span class="badge badge-warning" style="margin-left: 0.35rem;">Unread</span>
+              {% endif %}
+            {% elif item.type == 'registration' %}
+              <span class="badge badge-success">{{ item.badge }}</span>
+            {% elif item.type == 'alert' %}
+              <span class="badge badge-warning">{{ item.badge }}</span>
+            {% else %}
+              <span class="badge badge-info">{{ item.badge }}</span>
+            {% endif %}
+            <div class="notif-item-title">{{ item.title }}</div>
+            <div class="notif-item-msg">{{ item.message }}</div>
+            <div class="notif-item-time">{{ item.timestamp }}</div>
+          </div>
+          <div style="display: flex; gap: 0.45rem; flex-shrink: 0; align-items: center;">
+            {% if item.db_id and not item.is_read %}
+              <form method="POST" action="{{ url_for('main.mark_notification_read', notif_id=item.db_id) }}">
+                <button type="submit" class="btn btn-primary btn-sm">Mark Read</button>
+              </form>
+            {% endif %}
+            <a class="btn btn-secondary btn-sm" href="{{ item.link }}">Open &rarr;</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div id="notifEmptyState" class="empty-state" style="display: none; margin-top: 1rem;">
+      <h3>No notifications in this category</h3>
+      <p>Select "All" to view all campus updates.</p>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>You are all caught up!</h3>
+      <p>New registration confirmations and campus event alerts will appear here.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

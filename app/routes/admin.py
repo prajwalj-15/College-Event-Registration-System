@@ -1,7 +1,12 @@
 from collections import defaultdict
 from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
-from app.models import Event, Registration, User, db
-from app.utils import admin_required, validate_event_form
+from app.models import Event, EventMessage, Notification, Registration, User, db
+from app.utils import (
+    admin_required,
+    build_calendar_events_data,
+    build_user_notifications,
+    validate_event_form,
+)
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -61,19 +66,46 @@ def dashboard():
     registrations = (
         Registration.query.order_by(Registration.registered_at.desc()).all()
     )
-    total_students = User.query.filter_by(role="student").count()
+    students = (
+        User.query.filter_by(role="student")
+        .order_by(User.full_name.asc())
+        .all()
+    )
+    total_students = len(students)
 
     stats, category_stats, department_stats = _compute_admin_metrics(
         events, registrations, total_students
+    )
+
+    student_summaries = []
+    for student in students:
+        student_regs = sorted(
+            student.registrations,
+            key=lambda r: r.event.event_date if r.event else r.registered_at,
+        )
+        student_summaries.append(
+            {
+                "student": student,
+                "count": len(student_regs),
+                "events": [r.event for r in student_regs if r.event],
+            }
+        )
+
+    sent_messages = (
+        EventMessage.query.order_by(EventMessage.created_at.desc()).limit(10).all()
     )
 
     return render_template(
         "admin/dashboard.html",
         events=events,
         registrations=registrations,
+        student_summaries=student_summaries,
+        sent_messages=sent_messages,
         stats=stats,
         category_stats=category_stats,
         department_stats=department_stats,
+        calendar_events=build_calendar_events_data(events),
+        notifications_preview=build_user_notifications(g.current_user)[:4],
     )
 
 
@@ -149,6 +181,68 @@ def delete_event(event_id: int):
     db.session.commit()
     flash(f"Deleted event '{title}' and its registrations.", "info")
     return redirect(url_for("admin.dashboard"))
+
+
+@admin_bp.route("/messages/send", methods=["POST"])
+@admin_required
+def send_event_message():
+    raw_event_id = request.form.get("event_id", "").strip()
+    subject = request.form.get("subject", "").strip()
+    body = request.form.get("message", "").strip()
+
+    if not raw_event_id.isdigit():
+        flash("Please select a valid event to notify.", "danger")
+        return redirect(url_for("admin.dashboard") + "#event-messages")
+
+    event = db.session.get(Event, int(raw_event_id))
+    if not event:
+        flash("Selected event was not found.", "danger")
+        return redirect(url_for("admin.dashboard") + "#event-messages")
+
+    if len(subject) < 3 or len(subject) > 150:
+        flash("Message subject must be between 3 and 150 characters.", "danger")
+        return redirect(url_for("admin.dashboard") + "#event-messages")
+
+    if len(body) < 5 or len(body) > 1000:
+        flash("Message body must be between 5 and 1000 characters.", "danger")
+        return redirect(url_for("admin.dashboard") + "#event-messages")
+
+    registrations = Registration.query.filter_by(event_id=event.id).all()
+    if not registrations:
+        flash(
+            f"No students are currently registered for '{event.title}', so no notification was sent.",
+            "warning",
+        )
+        return redirect(url_for("admin.dashboard") + "#event-messages")
+
+    recipient_ids = {reg.student_id for reg in registrations}
+    event_msg = EventMessage(
+        event_id=event.id,
+        sender_id=g.current_user.id,
+        subject=subject,
+        message=body,
+        recipient_count=len(recipient_ids),
+    )
+    db.session.add(event_msg)
+    db.session.flush()
+
+    for student_id in recipient_ids:
+        db.session.add(
+            Notification(
+                user_id=student_id,
+                event_id=event.id,
+                event_message_id=event_msg.id,
+                title=subject,
+                message=body,
+            )
+        )
+
+    db.session.commit()
+    flash(
+        f"Notification sent to {len(recipient_ids)} registered student(s) for '{event.title}'.",
+        "success",
+    )
+    return redirect(url_for("admin.dashboard") + "#event-messages")
 
 
 @admin_bp.route("/api/stats")

@@ -1,0 +1,83 @@
+{% macro render_event_card(event, current_user, registered_event_ids) %}
+  {% set fill_pct = ((event.registered_count / event.capacity) * 100) | round | int if event.capacity > 0 else 100 %}
+  {% set is_full = event.seats_left <= 0 %}
+  {% set is_registered = event.id in registered_event_ids %}
+  <article
+    class="event-card"
+    data-category="{{ event.category }}"
+    data-date-iso="{{ event.event_date.strftime('%Y-%m-%d') }}"
+    data-search="{{ event.title }} {{ event.category }} {{ event.venue }} {{ event.description }}"
+  >
+    <div class="event-card-media">
+      <img src="{{ event.resolved_image_url }}" alt="{{ event.title }}">
+      <span class="event-category-tag">{{ event.category }}</span>
+    </div>
+    <div class="event-card-body">
+      <div class="event-date-row">
+        <span>{{ event.formatted_date }}</span>
+        {% if is_registered %}
+          <span class="badge badge-primary">Registered</span>
+        {% elif is_full %}
+          <span class="badge badge-danger">Full</span>
+        {% elif event.seats_left <= 10 %}
+          <span class="badge badge-warning">{{ event.seats_left }} left</span>
+        {% else %}
+          <span class="badge badge-success">{{ event.seats_left }} seats left</span>
+        {% endif %}
+      </div>
+
+      <h3 class="event-title">{{ event.title }}</h3>
+      <p class="event-desc">{{ event.description }}</p>
+
+      <div class="event-meta">
+        <span><strong>Venue:</strong> {{ event.venue }}</span>
+      </div>
+
+      <div class="capacity-wrap">
+        <div class="capacity-header">
+          <span>Seats Filled</span>
+          <span>{{ event.registered_count }} / {{ event.capacity }}</span>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill {% if is_full %}full{% elif fill_pct >= 80 %}near-full{% endif %}"
+            style="width: {{ [fill_pct, 100] | min }}%;"
+          ></div>
+        </div>
+      </div>
+
+      <div class="event-card-footer">
+        {% if current_user and current_user.role == 'student' %}
+          {% if is_registered %}
+            <button type="button" class="btn btn-secondary btn-block" disabled>Registered &#10003;</button>
+          {% elif is_full %}
+            <button type="button" class="btn btn-secondary btn-block" disabled>Event Full</button>
+          {% else %}
+            <a
+              href="{{ url_for('student.register_event_page', event_id=event.id) }}"
+              class="btn btn-primary btn-block js-open-reg-modal"
+              data-event-title="{{ event.title }}"
+              data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
+              data-action="{{ url_for('student.register_event', event_id=event.id) }}"
+              data-questions='{{ event.registration_questions | tojson | forceescape }}'
+              data-eligibility='{{ event.eligibility_criteria | tojson | forceescape }}'
+            >Register Now</a>
+          {% endif %}
+        {% elif current_user and current_user.role == 'admin' %}
+          <a class="btn btn-secondary btn-block" href="{{ url_for('admin.dashboard') }}">Manage in Admin Portal</a>
+        {% elif is_full %}
+          <button type="button" class="btn btn-secondary btn-block" disabled>Event Full</button>
+        {% else %}
+          <a
+            class="btn btn-primary btn-block js-login-register"
+            href="{{ url_for('auth.login', event_id=event.id) }}"
+            data-event-id="{{ event.id }}"
+            data-event-title="{{ event.title }}"
+            data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
+            data-register-url="{{ url_for('auth.register', event_id=event.id) }}"
+          >Login to Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+{% endmacro %}

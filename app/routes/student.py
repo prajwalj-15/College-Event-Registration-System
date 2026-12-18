@@ -6,7 +6,13 @@ from app.event_questions import (
     validate_event_answers,
 )
 from app.models import Event, Registration, db
-from app.utils import register_student_for_event, student_required
+from app.utils import (
+    ALLOWED_DEPARTMENTS,
+    build_calendar_events_data,
+    build_user_notifications,
+    register_student_for_event,
+    student_required,
+)
 
 student_bp = Blueprint("student", __name__, url_prefix="/student")
 
@@ -33,7 +39,95 @@ def dashboard():
         registered_event_ids=registered_event_ids,
         categories=categories,
         available_to_join_count=available_to_join_count,
+        calendar_events=build_calendar_events_data(upcoming_events),
+        notifications_preview=build_user_notifications(g.current_user)[:4],
     )
+
+
+@student_bp.route("/registrations")
+@student_required
+def registrations():
+    my_registrations = (
+        Registration.query.filter_by(student_id=g.current_user.id)
+        .order_by(Registration.registered_at.desc())
+        .all()
+    )
+    categories_joined = sorted(
+        {reg.event.category for reg in my_registrations if reg.event}
+    )
+    return render_template(
+        "student/registrations.html",
+        my_registrations=my_registrations,
+        categories_joined=categories_joined,
+    )
+
+
+@student_bp.route("/profile", methods=["GET", "POST"])
+@student_required
+def profile():
+    my_registrations = (
+        Registration.query.filter_by(student_id=g.current_user.id)
+        .order_by(Registration.registered_at.desc())
+        .all()
+    )
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        department = request.form.get("department", "").strip()
+
+        errors = []
+        if len(full_name) < 2 or len(full_name) > 100:
+            errors.append("Full name must be between 2 and 100 characters.")
+        if not department:
+            errors.append("Please select your department.")
+
+        if errors:
+            for err in errors:
+                flash(err, "danger")
+            return (
+                render_template(
+                    "student/profile.html",
+                    my_registrations=my_registrations,
+                    departments=ALLOWED_DEPARTMENTS,
+                ),
+                400,
+            )
+
+        g.current_user.full_name = full_name
+        g.current_user.department = department
+        db.session.commit()
+        flash("Your student profile has been updated.", "success")
+        return redirect(url_for("student.profile"))
+
+    return render_template(
+        "student/profile.html",
+        my_registrations=my_registrations,
+        departments=ALLOWED_DEPARTMENTS,
+    )
+
+
+@student_bp.route("/profile/password", methods=["POST"])
+@student_required
+def update_password():
+    current_password = request.form.get("current_password", "")
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if not g.current_user.check_password(current_password):
+        flash("Current password is incorrect.", "danger")
+        return redirect(url_for("student.profile"))
+
+    if len(new_password) < 6:
+        flash("New password must be at least 6 characters long.", "danger")
+        return redirect(url_for("student.profile"))
+
+    if new_password != confirm_password:
+        flash("New password and confirmation do not match.", "danger")
+        return redirect(url_for("student.profile"))
+
+    g.current_user.set_password(new_password)
+    db.session.commit()
+    flash("Password updated successfully.", "success")
+    return redirect(url_for("student.profile"))
 
 
 @student_bp.route("/events/<int:event_id>/register", methods=["GET"])

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Student Profile — CampusConnect{% endblock %}
+
+{% block content %}
+<section class="welcome-banner">
+  <div class="welcome-user-row">
+    <span class="welcome-avatar-lg">{{ current_user.full_name[:2] | upper }}</span>
+    <div>
+      <span class="welcome-eyebrow">Student Identity &amp; Settings</span>
+      <h1 class="welcome-title">{{ current_user.full_name }}</h1>
+      <p class="welcome-subtitle">
+        Roll/USN: <strong>{{ current_user.student_roll or 'N/A' }}</strong> &bull;
+        {{ current_user.department or 'General' }} &bull;
+        Member since {{ current_user.created_at.strftime('%b %Y') }}
+      </p>
+    </div>
+  </div>
+  <div class="welcome-actions">
+    <a class="btn btn-secondary" href="{{ url_for('student.registrations') }}">My Registrations</a>
+    <a class="btn btn-primary" href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
+  </div>
+</section>
+
+<div class="profile-grid">
+  <aside class="panel">
+    <div style="text-align: center; padding: 0.5rem 0 1rem; border-bottom: 1px solid var(--border-subtle); margin-bottom: 1rem;">
+      <span class="welcome-avatar-lg" style="width: 72px; height: 72px; font-size: 1.5rem; margin: 0 auto 0.75rem;">
+        {{ current_user.full_name[:2] | upper }}
+      </span>
+      <h2 style="margin: 0; font-size: 1.15rem; color: #fff;">{{ current_user.full_name }}</h2>
+      <p style="margin: 0.25rem 0 0.6rem; color: var(--text-muted); font-size: 0.85rem;">{{ current_user.email }}</p>
+      <span class="role-badge student">Student Account</span>
+    </div>
+
+    <div class="notif-list">
+      <div class="notif-item" style="cursor: default;">
+        <div>
+          <div class="notif-item-time" style="margin-top: 0;">Roll / USN</div>
+          <div class="notif-item-title">{{ current_user.student_roll or 'N/A' }}</div>
+        </div>
+      </div>
+      <div class="notif-item" style="cursor: default;">
+        <div>
+          <div class="notif-item-time" style="margin-top: 0;">Department</div>
+          <div class="notif-item-title">{{ current_user.department or 'General' }}</div>
+        </div>
+      </div>
+      <div class="notif-item" style="cursor: default;">
+        <div>
+          <div class="notif-item-time" style="margin-top: 0;">Active Event Passes</div>
+          <div class="notif-item-title">{{ my_registrations | length }} Confirmed</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div>
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Profile Details</h2>
+      </div>
+      <form method="POST" action="{{ url_for('student.profile') }}">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="profileFullName">Full Name</label>
+            <input
+              type="text"
+              id="profileFullName"
+              name="full_name"
+              class="form-control"
+              value="{{ current_user.full_name }}"
+              required
+              minlength="2"
+              maxlength="100"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="profileRoll">Student Roll / USN</label>
+            <input
+              type="text"
+              id="profileRoll"
+              class="form-control"
+              value="{{ current_user.student_roll or '' }}"
+              readonly
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="profileDepartment">Department</label>
+            <select id="profileDepartment" name="department" class="form-control" required>
+              {% for dept in departments %}
+                <option value="{{ dept }}" {% if current_user.department == dept %}selected{% endif %}>{{ dept }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="profileEmail">College Email</label>
+            <input
+              type="email"
+              id="profileEmail"
+              class="form-control"
+              value="{{ current_user.email }}"
+              readonly
+            >
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Change Password</h2>
+      </div>
+      <form method="POST" action="{{ url_for('student.update_password') }}">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" name="current_password" class="form-control" required autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPassword">New Password</label>
+            <input type="password" id="newPassword" name="new_password" class="form-control" required minlength="6" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmNewPassword">Confirm New Password</label>
+            <input type="password" id="confirmNewPassword" name="confirm_password" class="form-control" required minlength="6" autocomplete="new-password">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn btn-secondary">Update Password</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

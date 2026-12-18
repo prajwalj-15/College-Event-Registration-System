@@ -1,0 +1,23 @@
+<section class="calendar-widget" aria-labelledby="calendarWidgetHeading">
+  <div class="calendar-header">
+    <div>
+      <h3 id="calendarWidgetHeading" style="margin: 0; font-size: 1rem; color: #fff;">Event Calendar</h3>
+      <span id="calendarMonthLabel" class="calendar-month-label" style="font-size: 0.82rem; color: #a5b4fc;"></span>
+    </div>
+    <div style="display: flex; gap: 0.35rem;">
+      <button type="button" id="calPrevBtn" class="calendar-nav-btn" aria-label="Previous month">&lsaquo;</button>
+      <button type="button" id="calNextBtn" class="calendar-nav-btn" aria-label="Next month">&rsaquo;</button>
+    </div>
+  </div>
+
+  <div class="calendar-weekdays">
+    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+  </div>
+  <div id="calendarDaysGrid" class="calendar-days"></div>
+
+  <div id="calendarSelectedEvents" class="calendar-selected-events">
+    <span style="font-size: 0.78rem; color: var(--text-muted);">Select a highlighted date to preview events.</span>
+  </div>
+
+  <script id="calendarEventsData" type="application/json">{{ calendar_events | tojson }}</script>
+</section>

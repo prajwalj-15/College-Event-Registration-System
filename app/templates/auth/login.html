@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Student Login — CampusPulse{% endblock %}
+{% block title %}Student Login — CampusConnect{% endblock %}
 
 {% block content %}
 <div class="auth-wrapper">
   <div class="auth-card">
     <div class="auth-header">
+      <span class="badge badge-primary" style="margin-bottom: 0.6rem;">CampusConnect Student Portal</span>
       <h1>Student Login</h1>
       <p>Sign in to browse events and manage your registrations.</p>
     </div>
@@ -55,7 +56,7 @@
     </form>
 
     <div class="auth-footer">
-      New to CampusPulse?
+      New to CampusConnect?
       <a href="{{ url_for('auth.register', event_id=pending_event.id) if pending_event else url_for('auth.register') }}">Create a student account</a><br>
       Event organizer? <a href="{{ url_for('auth.admin_login') }}">Go to Admin Login</a>
     </div>

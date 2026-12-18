@@ -1,25 +1,33 @@
 {% extends "base.html" %}
-{% block title %}CampusPulse — Upcoming College Events{% endblock %}
+{% from "macros/_event_card.html" import render_event_card %}
+{% block title %}CampusConnect — Smart College Event &amp; Engagement Platform{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="container hero-grid">
+<section class="welcome-banner">
+  <div class="hero-grid">
     <div>
-      <span class="hero-eyebrow">Official Campus Event Portal</span>
-      <h1>Discover, Register &amp; Manage College Events Effortlessly</h1>
-      <p>
-        Explore technical symposiums, hackathons, cultural fests, and career summits across campus.
-        Reserve your seat in seconds and track your registrations from your personalized dashboard.
+      <span class="welcome-eyebrow">CampusConnect &bull; Smart College Event Platform</span>
+      <h1 class="welcome-title">
+        {% if current_user %}
+          Welcome back, {{ current_user.full_name }}!
+        {% else %}
+          Discover, Register &amp; Engage with Campus Events
+        {% endif %}
+      </h1>
+      <p class="welcome-subtitle" style="max-width: 560px; margin-top: 0.5rem;">
+        Explore technical symposiums, 24-hour hackathons, cultural fests, workshops, and career summits.
+        Check eligibility in seconds and reserve your seat seamlessly.
       </p>
-      <div class="hero-actions">
+      <div class="welcome-actions" style="margin-top: 1.25rem;">
         {% if current_user %}
           {% if current_user.role == 'admin' %}
-            <a class="btn btn-success btn-lg" href="{{ url_for('admin.dashboard') }}">Open Admin Dashboard</a>
+            <a class="btn btn-primary btn-lg" href="{{ url_for('admin.dashboard') }}">Open Admin Dashboard</a>
           {% else %}
-            <a class="btn btn-success btn-lg" href="{{ url_for('student.dashboard') }}">Open Student Dashboard</a>
+            <a class="btn btn-primary btn-lg" href="{{ url_for('student.dashboard') }}">Open Student Dashboard</a>
           {% endif %}
+          <a class="btn btn-secondary btn-lg" href="{{ url_for('main.events') }}">Explore All Events</a>
         {% else %}
-          <a class="btn btn-success btn-lg" href="{{ url_for('auth.register') }}">Register as Student</a>
+          <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">Register as Student</a>
           <a class="btn btn-secondary btn-lg" href="{{ url_for('auth.login') }}">Student Login</a>
         {% endif %}
       </div>
@@ -41,132 +49,119 @@
         </div>
         <div class="hero-stat">
           <div class="hero-stat-value">{{ stats.categories_count }}</div>
-          <div class="hero-stat-label">Event Categories</div>
+          <div class="hero-stat-label">Categories</div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="container" id="upcoming-events">
-  <div class="section-header">
-    <div>
-      <h2 class="section-title">Upcoming College Events</h2>
-      <p class="section-subtitle">Browse active campus programs and secure your spot before capacity fills.</p>
-    </div>
+<div class="dashboard-split">
+  <div>
+    <section id="upcoming-events">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Upcoming College Events</h2>
+          <p class="section-subtitle">Browse active campus programs and secure your spot before capacity fills.</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('main.events') }}">Full Events Directory &rarr;</a>
+      </div>
+
+      <div class="filter-bar">
+        <div class="category-pills" role="group" aria-label="Filter events by category">
+          <button type="button" class="pill-btn active" data-category="all">All Events</button>
+          {% for cat in categories %}
+            <button type="button" class="pill-btn" data-category="{{ cat }}">{{ cat }}</button>
+          {% endfor %}
+        </div>
+        <div class="search-input-wrap">
+          <input
+            type="search"
+            id="eventSearch"
+            class="search-input"
+            placeholder="Filter events, venues..."
+            aria-label="Filter events"
+          >
+        </div>
+      </div>
+
+      {% if events %}
+        <div class="events-grid" id="eventsGrid">
+          {% for event in events %}
+            {{ render_event_card(event, current_user, registered_event_ids) }}
+          {% endfor %}
+        </div>
+        <div id="emptyFilterState" class="empty-state" style="display: none; margin-top: 1.25rem;">
+          <h3>No matching events found</h3>
+          <p>Try clearing your search term or selecting another category.</p>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No upcoming events scheduled yet</h3>
+          <p>Check back soon or ask an administrator to publish upcoming campus events.</p>
+        </div>
+      {% endif %}
+    </section>
   </div>
 
-  <div class="filter-bar">
-    <div class="category-pills" role="group" aria-label="Filter events by category">
-      <button type="button" class="pill-btn active" data-category="all">All Events</button>
-      {% for cat in categories %}
-        <button type="button" class="pill-btn" data-category="{{ cat }}">{{ cat }}</button>
-      {% endfor %}
-    </div>
-    <div class="search-input-wrap">
-      <input
-        type="search"
-        id="eventSearch"
-        class="search-input"
-        placeholder="Search events, venues, topics..."
-        aria-label="Search events"
-      >
-    </div>
-  </div>
+  <aside class="dashboard-side-rail">
+    {% include "partials/_calendar_widget.html" %}
 
-  {% if events %}
-    <div class="events-grid" id="eventsGrid">
-      {% for event in events %}
-        {% set fill_pct = ((event.registered_count / event.capacity) * 100) | round | int if event.capacity > 0 else 100 %}
-        {% set is_full = event.seats_left <= 0 %}
-        {% set is_registered = event.id in registered_event_ids %}
-        <article
-          class="event-card"
-          data-category="{{ event.category }}"
-          data-search="{{ event.title }} {{ event.category }} {{ event.venue }} {{ event.description }}"
-        >
-          <div class="event-card-media">
-            <img src="{{ event.resolved_image_url }}" alt="{{ event.title }}">
-            <span class="event-category-tag">{{ event.category }}</span>
+    <section class="panel" style="margin-bottom: 0;">
+      <div class="panel-header">
+        <h3 class="panel-title">Quick Access</h3>
+      </div>
+      <div class="notif-list">
+        <a class="notif-item" href="{{ url_for('main.events') }}">
+          <div>
+            <div class="notif-item-title">Explore Events Page</div>
+            <div class="notif-item-msg">Search &amp; filter all {{ stats.total_events }} campus programs.</div>
           </div>
-          <div class="event-card-body">
-            <div class="event-date-row">
-              <span>{{ event.formatted_date }}</span>
-              {% if is_full %}
-                <span class="badge badge-danger">Full</span>
-              {% elif event.seats_left <= 10 %}
-                <span class="badge badge-warning">{{ event.seats_left }} left</span>
-              {% else %}
-                <span class="badge badge-success">Open</span>
-              {% endif %}
+          <span>&rarr;</span>
+        </a>
+        {% if current_user and current_user.role == 'student' %}
+          <a class="notif-item" href="{{ url_for('student.registrations') }}">
+            <div>
+              <div class="notif-item-title">My Registrations</div>
+              <div class="notif-item-msg">Review your confirmed seats &amp; answers.</div>
             </div>
-            <h3 class="event-title">{{ event.title }}</h3>
-            <p class="event-desc">{{ event.description }}</p>
-
-            <div class="event-meta">
-              <span><strong>Venue:</strong> {{ event.venue }}</span>
+            <span>&rarr;</span>
+          </a>
+          <a class="notif-item" href="{{ url_for('main.notifications') }}">
+            <div>
+              <div class="notif-item-title">Notifications Center</div>
+              <div class="notif-item-msg">View registration updates &amp; seat alerts.</div>
             </div>
-
-            <div class="capacity-wrap">
-              <div class="capacity-header">
-                <span>Capacity</span>
-                <span>{{ event.registered_count }} / {{ event.capacity }} registered</span>
-              </div>
-              <div class="progress-track">
-                <div
-                  class="progress-fill {% if is_full %}full{% elif fill_pct >= 80 %}near-full{% endif %}"
-                  style="width: {{ [fill_pct, 100] | min }}%;"
-                ></div>
-              </div>
+            <span>&rarr;</span>
+          </a>
+        {% elif current_user and current_user.role == 'admin' %}
+          <a class="notif-item" href="{{ url_for('admin.dashboard') }}">
+            <div>
+              <div class="notif-item-title">Admin Dashboard</div>
+              <div class="notif-item-msg">Create events, inspect rosters &amp; stats.</div>
             </div>
-
-            <div class="event-card-footer">
-              {% if current_user and current_user.role == 'student' %}
-                {% if is_registered %}
-                  <button type="button" class="btn btn-secondary btn-block" disabled>Registered &#10003;</button>
-                {% elif is_full %}
-                  <button type="button" class="btn btn-secondary btn-block" disabled>Event Full</button>
-                {% else %}
-                  <a
-                    href="{{ url_for('student.register_event_page', event_id=event.id) }}"
-                    class="btn btn-primary btn-block js-open-reg-modal"
-                    data-event-title="{{ event.title }}"
-                    data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
-                    data-action="{{ url_for('student.register_event', event_id=event.id) }}"
-                    data-questions='{{ event.registration_questions | tojson | forceescape }}'
-                    data-eligibility='{{ event.eligibility_criteria | tojson | forceescape }}'
-                  >Register Now</a>
-                {% endif %}
-              {% elif current_user and current_user.role == 'admin' %}
-                <a class="btn btn-secondary btn-block" href="{{ url_for('admin.dashboard') }}">Manage in Admin Portal</a>
-              {% elif is_full %}
-                <button type="button" class="btn btn-secondary btn-block" disabled>Event Full</button>
-              {% else %}
-                <a
-                  class="btn btn-primary btn-block js-login-register"
-                  href="{{ url_for('auth.login', event_id=event.id) }}"
-                  data-event-id="{{ event.id }}"
-                  data-event-title="{{ event.title }}"
-                  data-event-meta="{{ event.formatted_date }} • {{ event.venue }}"
-                  data-register-url="{{ url_for('auth.register', event_id=event.id) }}"
-                >Login to Register</a>
-              {% endif %}
+            <span>&rarr;</span>
+          </a>
+        {% else %}
+          <a class="notif-item" href="{{ url_for('auth.login') }}">
+            <div>
+              <div class="notif-item-title">Student Sign In</div>
+              <div class="notif-item-msg">Access your personalized CampusConnect dashboard.</div>
             </div>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-    <div id="emptyFilterState" class="empty-state" style="display: none; margin-top: 1.5rem;">
-      <h3>No matching events found</h3>
-      <p>Try clearing your search term or selecting another category.</p>
-    </div>
-  {% else %}
-    <div class="empty-state">
-      <h3>No upcoming events scheduled yet</h3>
-      <p>Check back soon or ask an administrator to publish upcoming campus events.</p>
-    </div>
-  {% endif %}
-</section>
+            <span>&rarr;</span>
+          </a>
+          <a class="notif-item" href="{{ url_for('auth.admin_login') }}">
+            <div>
+              <div class="notif-item-title">Administrator Portal</div>
+              <div class="notif-item-msg">Manage campus events &amp; capacity.</div>
+            </div>
+            <span>&rarr;</span>
+          </a>
+        {% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
 
 {% if current_user and current_user.role == 'student' %}
   {% include "student/_questions_modal.html" %}

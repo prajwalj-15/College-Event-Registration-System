@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}My Registrations — CampusConnect{% endblock %}
+
+{% block content %}
+<section class="welcome-banner">
+  <div class="welcome-user-row">
+    <span class="welcome-avatar-lg">{{ current_user.full_name[:2] | upper }}</span>
+    <div>
+      <span class="welcome-eyebrow">Confirmed Event Passes</span>
+      <h1 class="welcome-title">My Registrations</h1>
+      <p class="welcome-subtitle">
+        Manage your active seats, review questionnaire submissions, or release a booking if plans change.
+      </p>
+    </div>
+  </div>
+  <div class="welcome-actions">
+    <a class="btn btn-secondary" href="{{ url_for('student.dashboard') }}">Dashboard</a>
+    <a class="btn btn-primary" href="{{ url_for('main.events') }}">+ Join Another Event</a>
+  </div>
+</section>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Active Bookings</div>
+    <div class="kpi-value">{{ my_registrations | length }}</div>
+    <div class="kpi-hint">Confirmed campus passes</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Categories Joined</div>
+    <div class="kpi-value">{{ categories_joined | length }}</div>
+    <div class="kpi-hint">{{ categories_joined | join(', ') if categories_joined else 'None yet' }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Student Roll / USN</div>
+    <div class="kpi-value" style="font-size: 1.4rem;">{{ current_user.student_roll or 'N/A' }}</div>
+    <div class="kpi-hint">{{ current_user.department or 'General' }}</div>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Registered Events &amp; Event Passes</h2>
+    <span class="badge badge-primary">{{ my_registrations | length }} Confirmed</span>
+  </div>
+
+  {% if my_registrations %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Pass ID</th>
+            <th>Event</th>
+            <th>Category</th>
+            <th>Date &amp; Time</th>
+            <th>Venue</th>
+            <th>Booked On</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in my_registrations %}
+            <tr>
+              <td><code>CC-{{ '%03d' | format(reg.event_id) }}-{{ '%03d' | format(reg.id) }}</code></td>
+              <td><strong>{{ reg.event.title }}</strong></td>
+              <td><span class="badge badge-primary">{{ reg.event.category }}</span></td>
+              <td>{{ reg.event.formatted_date }}</td>
+              <td>{{ reg.event.venue }}</td>
+              <td>{{ reg.registered_at.strftime('%b %d, %Y %I:%M %p') }}</td>
+              <td><span class="badge badge-success">Confirmed</span></td>
+              <td>
+                <div class="table-actions">
+                  {% if reg.parsed_responses %}
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm js-view-answers"
+                      data-title="{{ reg.event.title }}"
+                      data-answers='{{ reg.parsed_responses | tojson | forceescape }}'
+                    >Answers</button>
+                  {% endif %}
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm js-cancel-btn"
+                    data-title="{{ reg.event.title }}"
+                    data-action="{{ url_for('student.cancel_registration', registration_id=reg.id) }}"
+                  >Cancel</button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>You have not registered for any events yet</h3>
+      <p>Explore upcoming events and reserve your seat in seconds.</p>
+      <a class="btn btn-primary" href="{{ url_for('main.events') }}" style="margin-top: 0.75rem;">Browse Upcoming Events</a>
+    </div>
+  {% endif %}
+</section>
+
+<!-- View Submitted Answers Modal -->
+<div id="answersModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="answersModalTitle">
+  <div class="modal-dialog" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3 id="answersModalTitle" class="modal-title">Your Registration Answers</h3>
+      <button type="button" class="modal-close" data-close-answers aria-label="Close">&times;</button>
+    </div>
+    <p style="margin-top: 0; color: var(--text-secondary);">Event: <strong id="answersEventTitle"></strong></p>
+    <div id="answersList" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+    <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+      <button type="button" class="btn btn-secondary" data-close-answers>Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Confirmation Modal -->
+<div id="cancelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+  <div class="modal-dialog" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3 id="cancelModalTitle" class="modal-title">Cancel Registration</h3>
+      <button type="button" class="modal-close" data-close-cancel aria-label="Close">&times;</button>
+    </div>
+    <p>Are you sure you want to cancel your seat for <strong id="cancelEventTitle"></strong>? This will free your seat for other students.</p>
+    <form id="cancelForm" method="POST" style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+      <button type="button" class="btn btn-secondary" data-close-cancel>Keep Registration</button>
+      <button type="submit" class="btn btn-danger">Confirm Cancel</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/student.js', v='4') }}"></script>
+{% endblock %}

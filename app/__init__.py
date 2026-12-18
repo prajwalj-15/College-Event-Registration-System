@@ -7,6 +7,7 @@ from app.routes.auth import auth_bp
 from app.routes.main import main_bp
 from app.routes.student import student_bp
 from app.seed import seed_demo_data
+from app.utils import build_user_notifications
 
 
 def create_app(config_class=Config) -> Flask:
@@ -27,7 +28,18 @@ def create_app(config_class=Config) -> Flask:
 
     @app.context_processor
     def inject_user():
-        return {"current_user": getattr(g, "current_user", None)}
+        current_user = getattr(g, "current_user", None)
+        nav_notifications = []
+        if current_user:
+            try:
+                nav_notifications = build_user_notifications(current_user)
+            except Exception:
+                nav_notifications = []
+        return {
+            "current_user": current_user,
+            "nav_notifications_count": len(nav_notifications),
+            "nav_notifications_preview": nav_notifications[:4],
+        }
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)

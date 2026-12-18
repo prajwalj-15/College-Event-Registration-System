@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "macros/_event_card.html" import render_event_card %}
+{% block title %}Explore Events — CampusConnect{% endblock %}
+
+{% block content %}
+<section class="welcome-banner">
+  <div class="welcome-user-row">
+    <span class="welcome-avatar-lg" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+    </span>
+    <div>
+      <span class="welcome-eyebrow">Campus Events Directory</span>
+      <h1 class="welcome-title">Explore Upcoming Campus Events</h1>
+      <p class="welcome-subtitle">
+        Showing {{ stats.total_events }} scheduled programs &bull; {{ stats.available_seats }} seats open across {{ stats.categories_count }} categories
+      </p>
+    </div>
+  </div>
+  <div class="welcome-actions">
+    {% if current_user and current_user.role == 'student' %}
+      <a class="btn btn-secondary" href="{{ url_for('student.registrations') }}">My Registrations</a>
+      <a class="btn btn-primary" href="{{ url_for('student.dashboard') }}">Student Dashboard</a>
+    {% elif current_user and current_user.role == 'admin' %}
+      <a class="btn btn-primary" href="{{ url_for('admin.dashboard') }}">Manage Events</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Student Login</a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="dashboard-split">
+  <div>
+    <div class="filter-bar">
+      <div class="category-pills" role="group" aria-label="Filter events by category">
+        <button type="button" class="pill-btn {% if initial_category == 'all' %}active{% endif %}" data-category="all">All Events</button>
+        {% for cat in categories %}
+          <button type="button" class="pill-btn {% if initial_category|lower == cat|lower %}active{% endif %}" data-category="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+      <div class="search-input-wrap">
+        <input
+          type="search"
+          id="eventSearch"
+          class="search-input"
+          value="{{ initial_query }}"
+          placeholder="Search events, venues, topics..."
+          aria-label="Search events"
+        >
+      </div>
+    </div>
+
+    <div id="calendarFilterBanner" class="alert alert-info" style="display: none; margin-bottom: 1rem;">
+      <span>Filtering events on <strong id="calendarFilterDateText"></strong></span>
+      <button type="button" id="clearCalendarFilterBtn" class="btn btn-secondary btn-sm">Clear Date Filter</button>
+    </div>
+
+    {% if events %}
+      <div class="events-grid" id="eventsGrid">
+        {% for event in events %}
+          {{ render_event_card(event, current_user, registered_event_ids) }}
+        {% endfor %}
+      </div>
+      <div id="emptyFilterState" class="empty-state" style="display: none; margin-top: 1.25rem;">
+        <h3>No matching events found</h3>
+        <p>Try clearing your search query, date filter, or selecting another category.</p>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No events available right now</h3>
+        <p>Check back soon for new college events.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="dashboard-side-rail">
+    {% include "partials/_calendar_widget.html" %}
+  </aside>
+</div>
+
+{% if current_user and current_user.role == 'student' %}
+  {% include "student/_questions_modal.html" %}
+{% endif %}
+
+{% if not current_user %}
+<div id="quickLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quickLoginTitle">
+  <div class="modal-dialog" style="max-width: 460px;">
+    <div class="modal-header">
+      <h3 id="quickLoginTitle" class="modal-title">Login to Register</h3>
+      <button type="button" class="modal-close" data-close-quick-login aria-label="Close">&times;</button>
+    </div>
+
+    <div class="alert alert-info" style="margin-bottom: 1rem;">
+      <div>
+        <strong id="quickLoginEventTitle" style="display: block;"></strong>
+        <small id="quickLoginEventMeta"></small>
+      </div>
+    </div>
+
+    <form id="quickLoginForm" method="POST" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="event_id" id="quickLoginEventId" value="">
+      <div class="form-group">
+        <label class="form-label" for="quickEmail">College Email</label>
+        <input type="email" id="quickEmail" name="email" class="form-control" placeholder="student@college.edu" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="quickPassword">Password</label>
+        <input type="password" id="quickPassword" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In &amp; Register Seat</button>
+    </form>
+
+    <div style="margin-top: 0.75rem;">
+      <button type="button" id="fillDemoStudentBtn" class="btn btn-secondary btn-block btn-sm">
+        Fill Demo Student (aarav.sharma@college.edu)
+      </button>
+    </div>
+
+    <div class="auth-footer" style="margin-top: 1rem;">
+      New student? <a id="quickLoginRegisterLink" href="{{ url_for('auth.register') }}">Create an account &amp; register</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
