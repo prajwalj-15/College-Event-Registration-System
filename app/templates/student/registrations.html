@@ -61,7 +61,7 @@
         <tbody>
           {% for reg in my_registrations %}
             <tr>
-              <td><code>CC-{{ '%03d' | format(reg.event_id) }}-{{ '%03d' | format(reg.id) }}</code></td>
+              <td><code>{{ reg.pass_code }}</code></td>
               <td><strong>{{ reg.event.title }}</strong></td>
               <td><span class="badge badge-primary">{{ reg.event.category }}</span></td>
               <td>{{ reg.event.formatted_date }}</td>
@@ -70,6 +70,20 @@
               <td><span class="badge badge-success">Confirmed</span></td>
               <td>
                 <div class="table-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm js-view-qr"
+                    data-title="{{ reg.event.title }}"
+                    data-pass-code="{{ reg.pass_code }}"
+                    data-meta="{{ reg.event.formatted_date }} • {{ reg.event.venue }}"
+                    data-qr-url="{{ url_for('student.registration_qr', registration_id=reg.id) }}"
+                    data-download-url="{{ url_for('student.registration_qr', registration_id=reg.id, download=1) }}"
+                    data-certificate-url="{{ url_for('student.registration_certificate', registration_id=reg.id) }}"
+                  >QR Pass</button>
+                  <a
+                    href="{{ url_for('student.registration_certificate', registration_id=reg.id) }}"
+                    class="btn btn-secondary btn-sm"
+                  >Certificate</a>
                   {% if reg.parsed_responses %}
                     <button
                       type="button"
@@ -99,6 +113,8 @@
     </div>
   {% endif %}
 </section>
+
+{% include "student/_qr_modal.html" %}
 
 <!-- View Submitted Answers Modal -->
 <div id="answersModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="answersModalTitle">
@@ -132,5 +148,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/student.js', v='4') }}"></script>
+<script src="{{ url_for('static', filename='js/student.js', v='5') }}"></script>
 {% endblock %}

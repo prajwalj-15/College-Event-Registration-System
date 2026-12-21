@@ -127,6 +127,14 @@ class Registration(db.Model):
     event = db.relationship("Event", back_populates="registrations")
 
     @property
+    def pass_code(self) -> str:
+        return f"CC-{self.event_id:03d}-{self.id:03d}"
+
+    @property
+    def certificate_code(self) -> str:
+        return f"CC-CERT-{self.event_id:03d}-{self.id:03d}"
+
+    @property
     def parsed_responses(self):
         if not self.responses_json:
             return []

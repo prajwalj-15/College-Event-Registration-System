@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, Response, flash, g, redirect, render_template, request, url_for
 from app.event_questions import (
     check_event_eligibility,
     get_eligibility_summary,
@@ -6,6 +6,7 @@ from app.event_questions import (
     validate_event_answers,
 )
 from app.models import Event, Registration, db
+from app.qr import render_qr_svg
 from app.utils import (
     ALLOWED_DEPARTMENTS,
     build_calendar_events_data,
@@ -242,3 +243,55 @@ def cancel_registration(registration_id: int):
     db.session.commit()
     flash(f"Cancelled your registration for '{event_title}'.", "info")
     return redirect(url_for("student.dashboard"))
+
+
+def _build_qr_payload(registration: Registration) -> str:
+    student = registration.student
+    event = registration.event
+    roll = student.student_roll or "N/A"
+    return (
+        f"CampusConnect Pass {registration.pass_code} | "
+        f"{student.full_name} ({roll}) | "
+        f"{event.title} | "
+        f"{event.formatted_date} | "
+        f"{event.venue}"
+    )
+
+
+@student_bp.route("/registrations/<int:registration_id>/qr.svg")
+@student_required
+def registration_qr(registration_id: int):
+    registration = Registration.query.filter_by(
+        id=registration_id,
+        student_id=g.current_user.id,
+    ).first()
+    if not registration or not registration.event:
+        flash("Registration record not found or unauthorized.", "danger")
+        return redirect(url_for("student.registrations"))
+
+    svg_markup = render_qr_svg(_build_qr_payload(registration))
+    headers = {"Cache-Control": "no-store"}
+    if request.args.get("download") == "1":
+        headers["Content-Disposition"] = (
+            f'attachment; filename="{registration.pass_code}-qr-pass.svg"'
+        )
+    return Response(svg_markup, mimetype="image/svg+xml", headers=headers)
+
+
+@student_bp.route("/registrations/<int:registration_id>/certificate")
+@student_required
+def registration_certificate(registration_id: int):
+    registration = Registration.query.filter_by(
+        id=registration_id,
+        student_id=g.current_user.id,
+    ).first()
+    if not registration or not registration.event:
+        flash("Registration record not found or unauthorized.", "danger")
+        return redirect(url_for("student.registrations"))
+
+    return render_template(
+        "student/certificate.html",
+        registration=registration,
+        event=registration.event,
+        student=g.current_user,
+    )

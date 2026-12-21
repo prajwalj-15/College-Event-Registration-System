@@ -1,5 +1,7 @@
+import html
 from app.event_questions import get_eligibility_summary, get_questions_for_event
-from app.models import Event, Registration, db
+from app.models import Event, Registration, User, db
+from app.qr import generate_qr_matrix, render_qr_svg
 
 
 def login_student(client, email="aarav.sharma@college.edu", password="Student@123"):
@@ -57,6 +59,68 @@ def test_student_must_answer_questions_and_pass_eligibility(client, app):
 
     with app.app_context():
         assert Registration.query.filter_by(event_id=event_id).count() == 0
+
+
+def test_student_qr_pass_and_participation_certificate(client, app):
+    # Verify QR matrix has valid finder pattern and SVG renders cleanly
+    matrix = generate_qr_matrix("CampusConnect Pass CC-001-001 | Aarav Sharma")
+    size = len(matrix)
+    assert size >= 21
+    assert matrix[0][0] == 1 and matrix[0][size - 1] == 1 and matrix[size - 1][0] == 1
+    assert "<svg" in render_qr_svg("CampusConnect")
+
+    login_student(client)
+
+    with app.app_context():
+        aarav = User.query.filter_by(email="aarav.sharma@college.edu").first()
+        diya = User.query.filter_by(email="diya.verma@college.edu").first()
+        aarav_reg = Registration.query.filter_by(student_id=aarav.id).first()
+        diya_reg = Registration.query.filter_by(student_id=diya.id).first()
+        assert aarav_reg is not None and diya_reg is not None
+        aarav_reg_id = aarav_reg.id
+        aarav_pass_code = aarav_reg.pass_code
+        aarav_cert_code = aarav_reg.certificate_code
+        aarav_event_title = aarav_reg.event.title
+        diya_reg_id = diya_reg.id
+
+    # Dashboard and My Registrations pages expose QR Pass & Certificate actions
+    dash_html = client.get("/student/dashboard").get_data(as_text=True)
+    assert "QR Pass" in dash_html
+    assert "Certificate" in dash_html
+
+    regs_html = client.get("/student/registrations").get_data(as_text=True)
+    assert aarav_pass_code in regs_html
+    assert f"/student/registrations/{aarav_reg_id}/qr.svg" in regs_html
+    assert f"/student/registrations/{aarav_reg_id}/certificate" in regs_html
+
+    # Fetch QR SVG inline and as download
+    qr_resp = client.get(f"/student/registrations/{aarav_reg_id}/qr.svg")
+    assert qr_resp.status_code == 200
+    assert qr_resp.mimetype == "image/svg+xml"
+    assert "<svg" in qr_resp.get_data(as_text=True)
+
+    qr_dl_resp = client.get(f"/student/registrations/{aarav_reg_id}/qr.svg?download=1")
+    assert qr_dl_resp.status_code == 200
+    assert f"{aarav_pass_code}-qr-pass.svg" in qr_dl_resp.headers.get("Content-Disposition", "")
+
+    # Fetch Participation Certificate page
+    cert_resp = client.get(f"/student/registrations/{aarav_reg_id}/certificate")
+    assert cert_resp.status_code == 200
+    cert_html = html.unescape(cert_resp.get_data(as_text=True))
+    assert "Certificate of Participation" in cert_html
+    assert "Aarav Sharma" in cert_html
+    assert "CS2024001" in cert_html
+    assert aarav_cert_code in cert_html
+    assert aarav_event_title in cert_html
+
+    # Student cannot view another student's QR pass or certificate
+    other_qr = client.get(f"/student/registrations/{diya_reg_id}/qr.svg", follow_redirects=True)
+    assert "not found or unauthorized" in other_qr.get_data(as_text=True)
+
+    other_cert = client.get(
+        f"/student/registrations/{diya_reg_id}/certificate", follow_redirects=True
+    )
+    assert "not found or unauthorized" in other_cert.get_data(as_text=True)
 
     # Eligible answers complete registration and save responses
     resp = client.post(
@@ -193,3 +257,65 @@ def test_login_to_register_redirects_to_event_questions(client, app):
 
     with app.app_context():
         assert Registration.query.filter_by(event_id=event_id).count() == 0
+
+
+def test_student_qr_pass_and_participation_certificate(client, app):
+    # Verify QR matrix has valid finder pattern and SVG renders cleanly
+    matrix = generate_qr_matrix("CampusConnect Pass CC-001-001 | Aarav Sharma")
+    size = len(matrix)
+    assert size >= 21
+    assert matrix[0][0] == 1 and matrix[0][size - 1] == 1 and matrix[size - 1][0] == 1
+    assert "<svg" in render_qr_svg("CampusConnect")
+
+    login_student(client)
+
+    with app.app_context():
+        aarav = User.query.filter_by(email="aarav.sharma@college.edu").first()
+        diya = User.query.filter_by(email="diya.verma@college.edu").first()
+        aarav_reg = Registration.query.filter_by(student_id=aarav.id).first()
+        diya_reg = Registration.query.filter_by(student_id=diya.id).first()
+        assert aarav_reg is not None and diya_reg is not None
+        aarav_reg_id = aarav_reg.id
+        aarav_pass_code = aarav_reg.pass_code
+        aarav_cert_code = aarav_reg.certificate_code
+        aarav_event_title = aarav_reg.event.title
+        diya_reg_id = diya_reg.id
+
+    # Dashboard and My Registrations pages expose QR Pass & Certificate actions
+    dash_html = client.get("/student/dashboard").get_data(as_text=True)
+    assert "QR Pass" in dash_html
+    assert "Certificate" in dash_html
+
+    regs_html = client.get("/student/registrations").get_data(as_text=True)
+    assert aarav_pass_code in regs_html
+    assert f"/student/registrations/{aarav_reg_id}/qr.svg" in regs_html
+    assert f"/student/registrations/{aarav_reg_id}/certificate" in regs_html
+
+    # Fetch QR SVG inline and as download
+    qr_resp = client.get(f"/student/registrations/{aarav_reg_id}/qr.svg")
+    assert qr_resp.status_code == 200
+    assert qr_resp.mimetype == "image/svg+xml"
+    assert "<svg" in qr_resp.get_data(as_text=True)
+
+    qr_dl_resp = client.get(f"/student/registrations/{aarav_reg_id}/qr.svg?download=1")
+    assert qr_dl_resp.status_code == 200
+    assert f"{aarav_pass_code}-qr-pass.svg" in qr_dl_resp.headers.get("Content-Disposition", "")
+
+    # Fetch Participation Certificate page
+    cert_resp = client.get(f"/student/registrations/{aarav_reg_id}/certificate")
+    assert cert_resp.status_code == 200
+    cert_html = html.unescape(cert_resp.get_data(as_text=True))
+    assert "Certificate of Participation" in cert_html
+    assert "Aarav Sharma" in cert_html
+    assert "CS2024001" in cert_html
+    assert aarav_cert_code in cert_html
+    assert aarav_event_title in cert_html
+
+    # Student cannot view another student's QR pass or certificate
+    other_qr = client.get(f"/student/registrations/{diya_reg_id}/qr.svg", follow_redirects=True)
+    assert "not found or unauthorized" in other_qr.get_data(as_text=True)
+
+    other_cert = client.get(
+        f"/student/registrations/{diya_reg_id}/certificate", follow_redirects=True
+    )
+    assert "not found or unauthorized" in other_cert.get_data(as_text=True)

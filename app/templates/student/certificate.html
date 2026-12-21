@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Participation Certificate — {{ event.title }} — CampusConnect{% endblock %}
+
+{% block content %}
+<section class="welcome-banner no-print">
+  <div class="welcome-user-row">
+    <span class="welcome-avatar-lg">{{ student.full_name[:2] | upper }}</span>
+    <div>
+      <span class="welcome-eyebrow">Verified Participation Record</span>
+      <h1 class="welcome-title">Participation Certificate</h1>
+      <p class="welcome-subtitle">
+        Certificate ID: <strong>{{ registration.certificate_code }}</strong> &bull;
+        Pass ID: <strong>{{ registration.pass_code }}</strong>
+      </p>
+    </div>
+  </div>
+  <div class="welcome-actions">
+    <button type="button" id="printCertificateBtn" class="btn btn-primary">Print / Save PDF</button>
+    <a class="btn btn-secondary" href="{{ url_for('student.registration_qr', registration_id=registration.id, download=1) }}">Download QR Pass</a>
+    <a class="btn btn-secondary" href="{{ url_for('student.registrations') }}">My Registrations</a>
+  </div>
+</section>
+
+<section class="certificate-sheet" aria-label="Certificate of Participation">
+  <div class="certificate-inner">
+    <div class="certificate-top-row">
+      <div class="certificate-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+        </span>
+        <div>
+          <div class="certificate-org">CampusConnect</div>
+          <div class="certificate-org-sub">Smart College Event &amp; Engagement Platform</div>
+        </div>
+      </div>
+      <span class="badge badge-primary">{{ event.category }}</span>
+    </div>
+
+    <div class="certificate-body">
+      <div class="certificate-eyebrow">Certificate of Participation</div>
+      <p class="certificate-lead">This is proudly presented to</p>
+      <h2 class="certificate-recipient">{{ student.full_name }}</h2>
+      <p class="certificate-meta-line">
+        Roll / USN: <strong>{{ student.student_roll or 'N/A' }}</strong> &bull;
+        Department: <strong>{{ student.department or 'General' }}</strong>
+      </p>
+      <p class="certificate-statement">
+        for participating in <strong>{{ event.title }}</strong> held on
+        <strong>{{ event.formatted_date }}</strong> at <strong>{{ event.venue }}</strong>.
+      </p>
+    </div>
+
+    <div class="certificate-footer">
+      <div class="certificate-sign-block">
+        <div class="certificate-sign-line">Student Affairs Coordinator</div>
+        <div class="certificate-sign-sub">CampusConnect Verification Authority</div>
+        <div class="certificate-ids">
+          Certificate ID: <code>{{ registration.certificate_code }}</code><br>
+          Registration Pass: <code>{{ registration.pass_code }}</code><br>
+          Issued On: {{ registration.registered_at.strftime('%b %d, %Y') }}
+        </div>
+      </div>
+
+      <div class="certificate-qr-box">
+        <div class="qr-frame qr-frame-sm">
+          <img
+            src="{{ url_for('student.registration_qr', registration_id=registration.id) }}"
+            alt="QR Code for {{ registration.certificate_code }}"
+            width="124"
+            height="124"
+          >
+        </div>
+        <span>Scan to Verify</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/student.js', v='5') }}"></script>
+{% endblock %}

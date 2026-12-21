@@ -1,0 +1,29 @@
+<!-- Student QR Event Pass Modal -->
+<div id="qrPassModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrPassModalTitle">
+  <div class="modal-dialog" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3 id="qrPassModalTitle" class="modal-title">Event Entry QR Pass</h3>
+      <button type="button" class="modal-close" data-close-qr aria-label="Close">&times;</button>
+    </div>
+
+    <div class="qr-pass-card">
+      <span id="qrPassCode" class="badge badge-primary" style="margin-bottom: 0.6rem;"></span>
+      <h4 id="qrEventTitle" style="margin: 0 0 0.25rem; font-size: 1.08rem; color: #fff;"></h4>
+      <p id="qrEventMeta" style="margin: 0 0 1rem; font-size: 0.82rem; color: var(--text-secondary);"></p>
+
+      <div class="qr-frame">
+        <img id="qrPassImage" src="" alt="Event Registration QR Code" width="210" height="210">
+      </div>
+
+      <p style="margin: 0.85rem 0 0; font-size: 0.78rem; color: var(--text-muted);">
+        Present this QR code at the venue check-in desk for instant verification.
+      </p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; justify-content: flex-end; margin-top: 1.15rem;">
+      <a id="qrDownloadBtn" href="#" class="btn btn-secondary btn-sm">Download QR</a>
+      <a id="qrCertificateLink" href="#" class="btn btn-primary btn-sm">View Certificate</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-qr>Close</button>
+    </div>
+  </div>
+</div>

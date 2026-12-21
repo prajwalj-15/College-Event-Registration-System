@@ -1755,3 +1755,228 @@ table.data-table tbody tr:hover {
     padding: 1.25rem;
   }
 }
+
+/* ==========================================================================
+   QR Event Pass & Participation Certificate
+   ========================================================================== */
+
+.qr-pass-card {
+  text-align: center;
+  padding: 1.2rem 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.qr-frame {
+  display: inline-flex;
+  padding: 0.75rem;
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.qr-frame img {
+  display: block;
+}
+
+.qr-frame-sm {
+  padding: 0.45rem;
+  border-radius: var(--radius-sm);
+}
+
+.certificate-sheet {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(168, 85, 247, 0.35), rgba(56, 189, 248, 0.25));
+  box-shadow: var(--shadow-lg), var(--glow-purple);
+}
+
+.certificate-inner {
+  background: linear-gradient(160deg, #0d1336 0%, #141744 60%, #1d154a 100%);
+  border: 2px solid rgba(196, 181, 253, 0.4);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem 2.5rem;
+}
+
+.certificate-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.certificate-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.certificate-org {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.certificate-org-sub {
+  font-size: 0.76rem;
+  color: #a5b4fc;
+}
+
+.certificate-body {
+  text-align: center;
+  padding: 2rem 0 2.25rem;
+}
+
+.certificate-eyebrow {
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-bottom: 0.65rem;
+}
+
+.certificate-lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+}
+
+.certificate-recipient {
+  margin: 0.45rem 0 0.4rem;
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.certificate-meta-line {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  color: #a5b4fc;
+}
+
+.certificate-statement {
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: #e2e8f0;
+}
+
+.certificate-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.certificate-sign-block {
+  min-width: 240px;
+}
+
+.certificate-sign-line {
+  font-weight: 700;
+  color: #ffffff;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(196, 181, 253, 0.45);
+  display: inline-block;
+  min-width: 230px;
+}
+
+.certificate-sign-sub {
+  font-size: 0.78rem;
+  color: #a5b4fc;
+  margin-top: 0.2rem;
+}
+
+.certificate-ids {
+  margin-top: 0.85rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.certificate-ids code {
+  color: #ddd6fe;
+}
+
+.certificate-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #a5b4fc;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .sidebar,
+  .sidebar-backdrop,
+  .topbar,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .main-wrapper {
+    margin-left: 0 !important;
+  }
+
+  main.main-content {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .certificate-sheet {
+    box-shadow: none !important;
+    background: #ede9fe !important;
+    padding: 0.5rem !important;
+  }
+
+  .certificate-inner {
+    background: #ffffff !important;
+    border-color: #4f46e5 !important;
+    color: #0f172a !important;
+  }
+
+  .certificate-org,
+  .certificate-recipient,
+  .certificate-sign-line {
+    color: #1e1b4b !important;
+  }
+
+  .certificate-statement,
+  .certificate-lead {
+    color: #334155 !important;
+  }
+
+  .certificate-org-sub,
+  .certificate-meta-line,
+  .certificate-sign-sub,
+  .certificate-qr-box,
+  .certificate-ids,
+  .certificate-ids code {
+    color: #475569 !important;
+  }
+
+  .certificate-eyebrow {
+    color: #b45309 !important;
+  }
+}
